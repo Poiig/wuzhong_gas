@@ -84,6 +84,16 @@ docker compose logs -f
 
 ### 方式三：Home Assistant Add-on
 
+点击徽章会在你的 HA 里打开「添加仓库」对话框（需已配置 [My Home Assistant](https://my.home-assistant.io/)）：
+
+[![打开 HA 并添加本 Add-on 仓库](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FPoiig%2Fwuzhong_gas)
+
+仓库添加成功后，也可直接打开加载项页：
+
+[![打开吴中燃气 Add-on](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=5be5dff4_ha_wuzhong_gas&repository_url=https%3A%2F%2Fgithub.com%2FPoiig%2Fwuzhong_gas)
+
+手动步骤（徽章不可用时）：
+
 1. `设置` → `加载项` → `加载项商店` → 右上角 `仓库`  
 2. 添加：`https://github.com/Poiig/wuzhong_gas`  
 3. 安装 **吴中燃气用气数据**  
