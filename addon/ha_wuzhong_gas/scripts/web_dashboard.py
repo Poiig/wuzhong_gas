@@ -84,8 +84,10 @@ def _status_payload() -> dict:
         "step_name": snap.get("step_name") or "",
         "step_stage": snap.get("step_stage"),
         "meter": snap.get("meter") or "",
-        "window_usage": snap.get("window_usage"),
-        "window_charge": snap.get("window_charge"),
+        "total_usage": snap.get("total_usage", snap.get("window_usage")),
+        "total_charge": snap.get("total_charge", snap.get("window_charge")),
+        "window_usage": snap.get("total_usage", snap.get("window_usage")),
+        "window_charge": snap.get("total_charge", snap.get("window_charge")),
         "latest": (snap.get("bills") or [None])[0],
         "bills": snap.get("bills") or [],
     }

@@ -137,9 +137,9 @@ class MQTTSensorUpdator:
             )
 
         self._publish(
-            WINDOW_USAGE_SENSOR_NAME,
+            TOTAL_USAGE_SENSOR_NAME,
             postfix,
-            snap.window_usage,
+            snap.total_usage,
             USAGE_UNIT,
             None,
             "total",
@@ -150,12 +150,13 @@ class MQTTSensorUpdator:
                 **attrs_common,
                 "periods": [b.period for b in snap.bills],
                 "period_count": len(snap.bills),
+                "note": "已拉取全部账单气量之和",
             },
         )
         self._publish(
-            WINDOW_CHARGE_SENSOR_NAME,
+            TOTAL_CHARGE_SENSOR_NAME,
             postfix,
-            snap.window_charge,
+            snap.total_charge,
             BALANCE_UNIT,
             "monetary",
             "total",
@@ -166,6 +167,7 @@ class MQTTSensorUpdator:
                 **attrs_common,
                 "periods": [b.period for b in snap.bills],
                 "period_count": len(snap.bills),
+                "note": "已拉取全部账单气费之和",
             },
         )
 

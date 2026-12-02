@@ -58,8 +58,8 @@ Docker / Add-on 模式下，`xxxx` 为**户号后四位**。
 | `sensor.gas_balance_xxxx` | 账户余额 | CNY |
 | `sensor.last_gas_usage_xxxx` | 最近账期气量 | m³ |
 | `sensor.last_gas_charge_xxxx` | 最近账期气费 | CNY |
-| `sensor.window_gas_usage_xxxx` | 近窗合计气量 | m³ |
-| `sensor.window_gas_charge_xxxx` | 近窗合计气费 | CNY |
+| `sensor.total_gas_usage_xxxx` | 汇总气量（已拉取账单之和） | m³ |
+| `sensor.total_gas_charge_xxxx` | 汇总气费（已拉取账单之和） | CNY |
 | `sensor.gas_meter_reading_xxxx` | 燃气表读数 | m³ |
 | `sensor.gas_step_stage_xxxx` | 当前阶梯（1 / 2 / 3） | — |
 

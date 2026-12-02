@@ -111,22 +111,27 @@ class SensorUpdator:
             )
 
         self._set_state(
-            WINDOW_USAGE_SENSOR_NAME + postfix,
-            snap.window_usage,
+            TOTAL_USAGE_SENSOR_NAME + postfix,
+            snap.total_usage,
             {
-                **attrs_for(WINDOW_USAGE_SENSOR_NAME),
+                **attrs_for(TOTAL_USAGE_SENSOR_NAME),
                 "unit_of_measurement": USAGE_UNIT,
                 "periods": [b.period for b in snap.bills],
+                "period_count": len(snap.bills),
+                "note": "已拉取全部账单气量之和",
                 "icon": "mdi:chart-bar",
             },
         )
         self._set_state(
-            WINDOW_CHARGE_SENSOR_NAME + postfix,
-            snap.window_charge,
+            TOTAL_CHARGE_SENSOR_NAME + postfix,
+            snap.total_charge,
             {
-                **attrs_for(WINDOW_CHARGE_SENSOR_NAME),
+                **attrs_for(TOTAL_CHARGE_SENSOR_NAME),
                 "unit_of_measurement": BALANCE_UNIT,
                 "device_class": "monetary",
+                "periods": [b.period for b in snap.bills],
+                "period_count": len(snap.bills),
+                "note": "已拉取全部账单气费之和",
                 "icon": "mdi:chart-bar",
             },
         )

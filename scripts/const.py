@@ -8,8 +8,8 @@ API_PATH = "/api/states/"
 BALANCE_SENSOR_NAME = "sensor.gas_balance"
 LAST_USAGE_SENSOR_NAME = "sensor.last_gas_usage"
 LAST_CHARGE_SENSOR_NAME = "sensor.last_gas_charge"
-WINDOW_USAGE_SENSOR_NAME = "sensor.window_gas_usage"
-WINDOW_CHARGE_SENSOR_NAME = "sensor.window_gas_charge"
+TOTAL_USAGE_SENSOR_NAME = "sensor.total_gas_usage"
+TOTAL_CHARGE_SENSOR_NAME = "sensor.total_gas_charge"
 METER_READING_SENSOR_NAME = "sensor.gas_meter_reading"
 STEP_STAGE_SENSOR_NAME = "sensor.gas_step_stage"
 
@@ -20,8 +20,8 @@ SENSOR_LABELS = {
     BALANCE_SENSOR_NAME: "燃气余额",
     LAST_USAGE_SENSOR_NAME: "最近账期气量",
     LAST_CHARGE_SENSOR_NAME: "最近账期气费",
-    WINDOW_USAGE_SENSOR_NAME: "近窗合计气量",
-    WINDOW_CHARGE_SENSOR_NAME: "近窗合计气费",
+    TOTAL_USAGE_SENSOR_NAME: "汇总气量",
+    TOTAL_CHARGE_SENSOR_NAME: "汇总气费",
     METER_READING_SENSOR_NAME: "燃气表读数",
     STEP_STAGE_SENSOR_NAME: "当前阶梯阶段",
 }

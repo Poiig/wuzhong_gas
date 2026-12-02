@@ -98,11 +98,13 @@ def _log_snapshot(snap) -> None:
         snap.meter or "?",
         snap.step_name or "?",
     )
-    logging.info("余额=%.2f 元  近窗气量=%.1f m³  近窗气费=%.2f 元  账单=%d 条",
-                 float(snap.balance or 0),
-                 float(snap.window_usage or 0),
-                 float(snap.window_charge or 0),
-                 len(snap.bills))
+    logging.info(
+        "余额=%.2f 元  汇总气量=%.1f m³  汇总气费=%.2f 元  账单=%d 条",
+        float(snap.balance or 0),
+        float(snap.total_usage or 0),
+        float(snap.total_charge or 0),
+        len(snap.bills),
+    )
     if bill:
         logging.info(
             "最近账期 %s：气费 %.2f 元 / 气量 %.1f m³ / 读数 %.1f→%.1f / 缴费日 %s / 抄表 %s",

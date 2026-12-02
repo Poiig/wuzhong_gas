@@ -150,7 +150,8 @@
         ["最近气量", fmt(latest.usage_m3, 1) + " m³", ""],
         ["表读数", fmt(latest.curr_reading ?? data.detail_reading, 1), ""],
         ["阶梯", data.step_name || ("第" + (data.step_stage || "—") + "档"), ""],
-        ["近窗气量", fmt(data.window_usage, 1) + " m³", ""],
+        ["汇总气量", fmt(data.total_usage ?? data.window_usage, 1) + " m³", ""],
+        ["汇总气费", fmt(data.total_charge ?? data.window_charge) + " 元", ""],
       ].map(([label, value, cls]) => `
         <div class="card">
           <div class="label">${label}</div>
