@@ -13,7 +13,7 @@
       --bg: #111111;
       --card: #1c1c1c;
       --muted-bg: #2b2b2b;
-      --border: #333333;
+      --border: #3b3b3b;
       --text: #e1e1e1;
       --muted: #9b9b9b;
       --primary: #03a9f4;
@@ -21,9 +21,12 @@
       --ok: #4caf50;
       --danger: #f44336;
       --violet: #ab47bc;
-      --radius: 8px;
+      --radius: 10px;
+      --shell-max: 1180px;
+      --gutter: clamp(20px, 4vw, 48px);
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --overlay: rgba(0, 0, 0, 0.62);
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
@@ -40,67 +43,158 @@
       cursor: pointer;
       transition: background 120ms ease, color 120ms ease, opacity 120ms ease, border-color 120ms ease;
     }
-    button:focus-visible, .chip:focus-visible {
+    button:focus-visible, .chip:focus-visible, .icon-btn:focus-visible {
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
+
     .btn {
-      border-radius: 6px;
-      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 8px;
+      padding: 10px 14px;
       min-height: 40px;
       font-weight: 600;
     }
-    .btn-primary { background: var(--primary); color: #000; }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+    .btn-primary { background: var(--primary); color: #041018; }
     .btn-primary:hover:not(:disabled) { background: #29b6f6; }
     .btn-secondary { background: var(--muted-bg); color: var(--text); }
     .btn-secondary:hover:not(:disabled) { background: #3a3a3a; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: #555; }
+    .btn-filter.has-active {
+      border-color: var(--primary);
+      color: #81d4fa;
+      background: rgba(3, 169, 244, 0.12);
+    }
+    .btn-filter .badge {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #041018;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+    }
 
-    .shell { width: 100%; padding: 12px 16px 36px; }
+    .shell {
+      width: min(100%, var(--shell-max));
+      margin: 0 auto;
+      padding: 20px var(--gutter) 48px;
+    }
+
     header.app-header {
-      display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
-      margin-bottom: 12px; padding: 12px 14px;
-      border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
     }
-    .brand { display: flex; gap: 10px; align-items: center; min-width: 0; }
+    .brand { display: flex; gap: 12px; align-items: center; min-width: 0; }
     .brand-mark {
-      width: 36px; height: 36px; border-radius: 8px; flex: none; background: var(--primary);
-      display: grid; place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      flex: none;
+      background: linear-gradient(160deg, #29b6f6 0%, #0288d1 70%);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
     }
-    .brand-mark svg { width: 20px; height: 20px; color: #000; }
-    .brand h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+    .brand-mark svg { width: 22px; height: 22px; color: #041018; }
+    .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 650; letter-spacing: 0.01em; }
     .brand .sub {
-      margin-top: 2px; color: var(--muted); font-size: 0.82rem;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(70vw, 640px);
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: min(58vw, 520px);
     }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .status-row, .chip-row {
-      display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px;
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 12px;
     }
-    .chip-row { align-items: center; }
-    .chip-row .group-label {
-      color: var(--muted); font-size: 0.75rem; margin-right: 2px; white-space: nowrap;
-    }
-    .pill, .chip, .tag {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem;
-      white-space: nowrap; max-width: 100%;
+    .pill, .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      max-width: 100%;
     }
     .pill { background: var(--muted-bg); color: var(--muted); }
     .pill.ok { background: rgba(76,175,80,.18); color: #81c784; }
     .pill.warn { background: rgba(255,152,0,.18); color: #ffb74d; }
     .pill.bad { background: rgba(244,67,54,.18); color: #e57373; }
+    .pill svg, .tag svg { width: 12px; height: 12px; flex: none; }
 
-    .chip {
-      background: transparent; color: var(--muted);
-      border: 1px solid var(--border); min-height: 32px;
+    .active-filters {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 8px 12px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.02);
+      color: var(--muted);
+      font-size: 0.8rem;
     }
-    .chip:hover { border-color: #555; color: var(--text); }
-    .chip.active {
-      background: rgba(3,169,244,.16); border-color: var(--primary); color: #81d4fa; font-weight: 600;
+    .active-filters.show { display: flex; }
+    .active-filters strong { color: var(--text); font-weight: 600; }
+    .active-filters .clear-inline {
+      margin-left: auto;
+      color: #81d4fa;
+      background: transparent;
+      padding: 4px 8px;
+      min-height: 28px;
+      border-radius: 6px;
     }
-    .tag { background: var(--muted-bg); color: var(--text); border: 1px solid transparent; }
+    .active-filters .clear-inline:hover { background: rgba(3,169,244,.12); }
+
+    .insight-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 14px;
+      align-items: center;
+    }
+    .insight-row .group-label {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-right: 2px;
+    }
+    .tag {
+      background: var(--muted-bg);
+      color: var(--text);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
     .tag.peak_usage, .tag.peak_charge, .tag.peak_unit { background: rgba(255,152,0,.16); color: #ffb74d; }
     .tag.low_usage { background: rgba(3,169,244,.14); color: #81d4fa; }
     .tag.mom_up { background: rgba(244,67,54,.14); color: #e57373; }
@@ -110,47 +204,84 @@
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
-      gap: 8px; margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .kpi {
-      border: 1px solid var(--border); background: var(--card);
-      border-radius: var(--radius); padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
     }
-    .kpi .label { color: var(--muted); font-size: 0.74rem; }
+    .kpi .label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+    .kpi .label svg { width: 14px; height: 14px; opacity: 0.85; }
     .kpi .value {
-      margin-top: 3px; font-size: 1.2rem; font-weight: 650;
+      margin-top: 4px;
+      font-size: 1.2rem;
+      font-weight: 650;
       font-variant-numeric: tabular-nums;
     }
     .kpi .value.accent { color: var(--warn); }
     .kpi .value.up { color: #e57373; }
     .kpi .value.down { color: #81c784; }
-    .kpi .hint { margin-top: 2px; color: var(--muted); font-size: 0.7rem; }
+    .kpi .hint { margin-top: 3px; color: var(--muted); font-size: 0.7rem; }
 
     .section {
-      border: 1px solid var(--border); background: var(--card);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
     }
     .section-head {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
-    .section-head h2 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+    .section-head h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-head h2 svg { width: 16px; height: 16px; color: var(--primary); }
     .section-head .meta { color: var(--muted); font-size: 0.76rem; }
 
     .chart-wrap {
-      position: relative; width: 100%;
-      height: min(44vh, 440px); min-height: 300px;
+      position: relative;
+      width: 100%;
+      height: min(42vh, 400px);
+      min-height: 280px;
     }
-    .chart-wrap.mid { height: min(34vh, 320px); min-height: 240px; }
+    .chart-wrap.mid { height: min(32vh, 300px); min-height: 230px; }
 
     .split {
-      display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
     }
-    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+      .shell { padding-left: 16px; padding-right: 16px; }
+    }
 
     table {
-      width: 100%; border-collapse: collapse;
-      font-size: 0.86rem; font-variant-numeric: tabular-nums;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
     }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 0.74rem; font-weight: 600; }
@@ -158,9 +289,104 @@
     tbody tr.hl td { background: rgba(3,169,244,.08); }
     .delta-up { color: #e57373; }
     .delta-down { color: #81c784; }
-    .empty, .err { color: var(--muted); text-align: center; padding: 24px 8px; font-size: 0.9rem; }
+    .empty, .err {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 8px;
+      font-size: 0.9rem;
+    }
     .err { color: #e57373; text-align: left; padding: 8px 0 0; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* 筛选弹窗 */
+    .modal[hidden] { display: none !important; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--overlay);
+    }
+    .modal-panel {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 440px);
+      max-height: min(86vh, 640px);
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 16px 48px rgba(0,0,0,.45);
+      padding: 16px 16px 14px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-head h3 svg { width: 18px; height: 18px; color: var(--primary); }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--muted-bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+    }
+    .icon-btn:hover { background: #3a3a3a; }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    .filter-block { margin-bottom: 14px; }
+    .filter-block .title {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      min-height: 34px;
+    }
+    .chip:hover { border-color: #555; color: var(--text); }
+    .chip.active {
+      background: rgba(3,169,244,.16);
+      border-color: var(--primary);
+      color: #81d4fa;
+      font-weight: 600;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+
+    body.modal-open { overflow: hidden; }
 
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
@@ -172,8 +398,10 @@
     <header class="app-header">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 3c2 3 5 5 5 9a5 5 0 1 1-10 0c0-4 3-6 5-9z"/>
+          <!-- 燃气火焰标：实心+内焰，避免通用 emoji 感 -->
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.2 2.4c.3 2.2-.3 3.9-1.5 5.4-1.4 1.7-2.2 3.1-2.2 5.1a5.5 5.5 0 0 0 11 0c0-3.7-2.6-5.9-4.4-8.4-.5-.7-.9-1.5-.9-2.5 0-.3-.2-.5-.5-.5-.2 0-.4.1-.5.3-.4.7-.8 1.4-1 2.6z"/>
+            <path d="M12 13.2c-.9 1-.9 2.1-.3 3 .8 1.2-.1 2.6-1.5 2.6A3.8 3.8 0 0 1 8.2 13c0-1.4.7-2.4 1.6-3.4.2 1.1.9 2 2.2 3.6z" opacity=".35"/>
           </svg>
         </div>
         <div>
@@ -182,23 +410,39 @@
         </div>
       </div>
       <div class="actions">
-        <button class="btn btn-secondary" id="btnRefresh" type="button">刷新</button>
-        <button class="btn btn-primary" id="btnFetch" type="button">立即抓取</button>
+        <button class="btn btn-secondary" id="btnRefresh" type="button" title="刷新页面数据">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>
+          </svg>
+          刷新
+        </button>
+        <button class="btn btn-primary" id="btnFetch" type="button" title="立即从燃气端抓取">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+          </svg>
+          立即抓取
+        </button>
+        <button class="btn btn-ghost btn-filter" id="btnFilter" type="button" aria-haspopup="dialog" aria-controls="filterModal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5h16l-6 7v5l-4 2v-7L4 5z"/>
+          </svg>
+          筛选
+          <span class="badge" id="filterBadge" hidden>0</span>
+        </button>
       </div>
     </header>
 
     <div class="status-row" id="statusLine" aria-live="polite"></div>
+    <div class="active-filters" id="activeFilters"></div>
     <div class="kpi-grid" id="kpi"></div>
-
-    <div class="chip-row" id="rangeFilters" role="group" aria-label="账期范围"></div>
-    <div class="chip-row" id="yearFilters" role="group" aria-label="年份"></div>
-    <div class="chip-row" id="seasonFilters" role="group" aria-label="季节"></div>
-    <div class="chip-row" id="metricFilters" role="group" aria-label="指标"></div>
-    <div class="chip-row" id="insightTags" role="status" aria-atomic="true"></div>
+    <div class="insight-row" id="insightTags" role="status" aria-atomic="true"></div>
 
     <section class="section">
       <div class="section-head">
-        <h2 id="mainChartTitle">账期趋势</h2>
+        <h2 id="mainChartTitle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20V8"/></svg>
+          账期趋势
+        </h2>
         <div class="meta" id="mainMeta">—</div>
       </div>
       <div class="chart-wrap"><canvas id="mainChart" aria-label="主趋势图"></canvas></div>
@@ -207,14 +451,20 @@
     <div class="split">
       <section class="section" style="margin:0">
         <div class="section-head">
-          <h2>季节对比</h2>
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/></svg>
+            季节对比
+          </h2>
           <div class="meta" id="seasonMeta">—</div>
         </div>
         <div class="chart-wrap mid"><canvas id="seasonChart" aria-label="季节对比图"></canvas></div>
       </section>
       <section class="section" style="margin:0">
         <div class="section-head">
-          <h2>年度汇总</h2>
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19h16"/><path d="M7 16V8"/><path d="M12 16V5"/><path d="M17 16v-4"/></svg>
+            年度汇总
+          </h2>
           <div class="meta" id="yearMeta">—</div>
         </div>
         <div class="chart-wrap mid"><canvas id="yearChart" aria-label="年度汇总图"></canvas></div>
@@ -223,7 +473,10 @@
 
     <section class="section">
       <div class="section-head">
-        <h2>单价趋势</h2>
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16c3-6 5-9 8-9s5 3 8 9"/><circle cx="12" cy="7" r="2"/></svg>
+          单价趋势
+        </h2>
         <div class="meta" id="unitMeta">元 / m³</div>
       </div>
       <div class="chart-wrap mid"><canvas id="unitChart" aria-label="单价趋势图"></canvas></div>
@@ -231,12 +484,50 @@
 
     <section class="section">
       <div class="section-head">
-        <h2>缴费记录</h2>
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+          缴费记录
+        </h2>
         <div class="meta" id="billMeta">—</div>
       </div>
       <div class="table-scroll" id="bills"></div>
     </section>
     <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <div class="modal" id="filterModal" hidden role="dialog" aria-modal="true" aria-labelledby="filterTitle">
+    <div class="modal-backdrop" id="filterBackdrop" tabindex="-1"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="filterTitle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7L4 5z"/></svg>
+          报表筛选
+        </h3>
+        <button type="button" class="icon-btn" id="btnCloseFilter" aria-label="关闭筛选">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="filter-block">
+        <div class="title">范围</div>
+        <div class="chip-list" id="rangeFilters" role="group" aria-label="账期范围"></div>
+      </div>
+      <div class="filter-block">
+        <div class="title">年份</div>
+        <div class="chip-list" id="yearFilters" role="group" aria-label="年份"></div>
+      </div>
+      <div class="filter-block">
+        <div class="title">季节</div>
+        <div class="chip-list" id="seasonFilters" role="group" aria-label="季节"></div>
+      </div>
+      <div class="filter-block">
+        <div class="title">指标</div>
+        <div class="chip-list" id="metricFilters" role="group" aria-label="指标"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnResetFilter">重置</button>
+        <button type="button" class="btn btn-primary" id="btnApplyFilter">应用</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -252,15 +543,12 @@
       Chart.register(ChartDataLabels);
     }
 
+    const DEFAULT_FILTER = { range: "all", year: "all", season: "all", metric: "usage" };
     let raw = null;
     let mainChart, seasonChart, yearChart, unitChart;
-    const state = {
-      range: "all",      // all | last6 | last12
-      year: "all",
-      season: "all",
-      metric: "usage",  // usage | charge | unit
-      focusPeriod: "",
-    };
+    const state = { ...DEFAULT_FILTER, focusPeriod: "" };
+    const draft = { ...DEFAULT_FILTER };
+    let filterOpener = null;
 
     function fmt(n, digits = 2) {
       if (n === null || n === undefined || n === "") return "—";
@@ -272,6 +560,25 @@
       if (metric === "charge") return { key: "charge", label: "气费", unit: "元", digits: 2, color: "rgba(255,152,0,0.82)" };
       if (metric === "unit") return { key: "unit_price", label: "单价", unit: "元/m³", digits: 3, color: "rgba(171,71,188,0.82)" };
       return { key: "usage", label: "气量", unit: "m³", digits: 1, color: "rgba(3,169,244,0.82)" };
+    }
+
+    function activeFilterCount() {
+      let n = 0;
+      if (state.range !== "all") n += 1;
+      if (state.year !== "all") n += 1;
+      if (state.season !== "all") n += 1;
+      if (state.metric !== "usage") n += 1;
+      return n;
+    }
+
+    function filterSummaryText() {
+      const parts = [];
+      if (state.range === "last12") parts.push("近12期");
+      if (state.range === "last6") parts.push("近6期");
+      if (state.year !== "all") parts.push(state.year + "年");
+      if (state.season !== "all") parts.push(state.season);
+      if (state.metric !== "usage") parts.push(metricMeta(state.metric).label);
+      return parts.join(" · ");
     }
 
     function filterSeries(series) {
@@ -322,9 +629,7 @@
           datasets: [{
             data,
             backgroundColor: labels.map((p) =>
-              state.focusPeriod && p === state.focusPeriod
-                ? color.replace("0.82", "1")
-                : color
+              state.focusPeriod && p === state.focusPeriod ? color.replace("0.82", "1") : color
             ),
             borderRadius: 4,
             maxBarThickness: 44,
@@ -366,7 +671,7 @@
       });
     }
 
-    function makeLine(canvas, labels, data, color, digits) {
+    function makeLine(canvas, labels, data, digits) {
       return new Chart(canvas, {
         type: "line",
         data: {
@@ -416,48 +721,97 @@
       });
     }
 
-    function renderChips() {
+    function renderChipGroup(el, key, options, source) {
+      el.innerHTML = options.map(([v, t]) =>
+        `<button type="button" class="chip ${source[key] === v ? "active" : ""}" data-k="${key}" data-v="${v}">${t}</button>`
+      ).join("");
+      el.querySelectorAll("[data-k]").forEach((btn) => {
+        btn.onclick = () => {
+          source[btn.dataset.k] = btn.dataset.v;
+          renderFilterModalChips();
+        };
+      });
+    }
+
+    function renderFilterModalChips() {
+      if (!raw) return;
       const reports = raw.reports || {};
       const years = reports.years || [];
       const seasons = reports.season_labels || [];
+      renderChipGroup($("rangeFilters"), "range", [
+        ["all", "全部账期"], ["last12", "近12期"], ["last6", "近6期"],
+      ], draft);
+      renderChipGroup($("yearFilters"), "year",
+        [["all", "全部年份"], ...years.map((y) => [y, y])], draft);
+      renderChipGroup($("seasonFilters"), "season",
+        [["all", "全部季节"], ...seasons.map((s) => [s, s])], draft);
+      renderChipGroup($("metricFilters"), "metric", [
+        ["usage", "气量"], ["charge", "气费"], ["unit", "单价"],
+      ], draft);
+    }
 
-      const rangeOpts = [
-        ["all", "全部账期"],
-        ["last12", "近12期"],
-        ["last6", "近6期"],
-      ];
-      $("rangeFilters").innerHTML =
-        `<span class="group-label">范围</span>` +
-        rangeOpts.map(([v, t]) =>
-          `<button type="button" class="chip ${state.range === v ? "active" : ""}" data-k="range" data-v="${v}">${t}</button>`
-        ).join("");
+    function updateFilterChrome() {
+      const n = activeFilterCount();
+      const badge = $("filterBadge");
+      const btn = $("btnFilter");
+      if (n > 0) {
+        badge.hidden = false;
+        badge.textContent = String(n);
+        btn.classList.add("has-active");
+      } else {
+        badge.hidden = true;
+        btn.classList.remove("has-active");
+      }
 
-      $("yearFilters").innerHTML =
-        `<span class="group-label">年份</span>` +
-        `<button type="button" class="chip ${state.year === "all" ? "active" : ""}" data-k="year" data-v="all">全部年份</button>` +
-        years.map((y) =>
-          `<button type="button" class="chip ${state.year === y ? "active" : ""}" data-k="year" data-v="${y}">${y}</button>`
-        ).join("");
+      const bar = $("activeFilters");
+      if (n > 0) {
+        bar.classList.add("show");
+        bar.innerHTML = `
+          <span>当前筛选：<strong>${filterSummaryText()}</strong></span>
+          <button type="button" class="clear-inline" id="btnClearInline">重置筛选</button>
+        `;
+        $("btnClearInline").onclick = resetFilters;
+      } else {
+        bar.classList.remove("show");
+        bar.innerHTML = "";
+      }
+    }
 
-      $("seasonFilters").innerHTML =
-        `<span class="group-label">季节</span>` +
-        `<button type="button" class="chip ${state.season === "all" ? "active" : ""}" data-k="season" data-v="all">全部季节</button>` +
-        seasons.map((s) =>
-          `<button type="button" class="chip ${state.season === s ? "active" : ""}" data-k="season" data-v="${s}">${s}</button>`
-        ).join("");
+    function openFilterModal() {
+      Object.assign(draft, {
+        range: state.range, year: state.year, season: state.season, metric: state.metric,
+      });
+      renderFilterModalChips();
+      filterOpener = document.activeElement;
+      $("filterModal").hidden = false;
+      document.body.classList.add("modal-open");
+      $("btnCloseFilter").focus();
+    }
 
-      const metrics = [
-        ["usage", "气量"],
-        ["charge", "气费"],
-        ["unit", "单价"],
-      ];
-      $("metricFilters").innerHTML =
-        `<span class="group-label">指标</span>` +
-        metrics.map(([v, t]) =>
-          `<button type="button" class="chip ${state.metric === v ? "active" : ""}" data-k="metric" data-v="${v}">${t}</button>`
-        ).join("");
+    function closeFilterModal() {
+      $("filterModal").hidden = true;
+      document.body.classList.remove("modal-open");
+      if (filterOpener && filterOpener.focus) filterOpener.focus();
+    }
 
-      const tags = reports.tags || [];
+    function applyFilters() {
+      Object.assign(state, {
+        range: draft.range, year: draft.year, season: draft.season, metric: draft.metric,
+      });
+      state.focusPeriod = "";
+      closeFilterModal();
+      renderAll();
+    }
+
+    function resetFilters() {
+      Object.assign(state, { ...DEFAULT_FILTER, focusPeriod: "" });
+      Object.assign(draft, { ...DEFAULT_FILTER });
+      renderFilterModalChips();
+      renderAll();
+    }
+
+    function renderInsights() {
+      const tags = (raw.reports || {}).tags || [];
       $("insightTags").innerHTML =
         `<span class="group-label">洞察</span>` +
         (tags.length
@@ -465,14 +819,6 @@
               `<button type="button" class="tag ${t.kind}" aria-pressed="${state.focusPeriod === t.period}" data-period="${t.period || ""}">${t.label}</button>`
             ).join("")
           : `<span class="pill">暂无洞察</span>`);
-
-      document.querySelectorAll("[data-k]").forEach((el) => {
-        el.onclick = () => {
-          state[el.dataset.k] = el.dataset.v;
-          state.focusPeriod = "";
-          renderAll();
-        };
-      });
       document.querySelectorAll("#insightTags [data-period]").forEach((el) => {
         el.onclick = () => {
           const p = el.dataset.period;
@@ -485,8 +831,7 @@
     function renderAll() {
       if (!raw) return;
       const reports = raw.reports || {};
-      const seriesAll = reports.series || [];
-      const rows = filterSeries(seriesAll);
+      const rows = filterSeries(reports.series || []);
       const m = metricMeta(state.metric);
       const labels = rows.map((r) => r.period);
       const values = rows.map((r) => {
@@ -496,7 +841,8 @@
       const numeric = values.filter((v) => v != null && Number.isFinite(v));
       const maxV = numeric.length ? Math.max(...numeric) : 0;
 
-      renderChips();
+      updateFilterChrome();
+      renderInsights();
 
       const insights = reports.insights || {};
       const momU = insights.latest_mom_usage_pct;
@@ -506,24 +852,31 @@
       const avgU = rows.length ? filteredUsage / rows.length : 0;
       const avgC = rows.length ? filteredCharge / rows.length : 0;
 
+      const iconWallet = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 14h2"/></svg>`;
+      const iconFlame = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3c2 3 5 5 5 9a5 5 0 1 1-10 0c0-4 3-6 5-9z"/></svg>`;
+      const iconCoin = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 10h4.5a1.5 1.5 0 0 1 0 3H9"/></svg>`;
+      const iconTrend = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16 5-5 4 4 7-8"/></svg>`;
+
       $("kpi").innerHTML = [
-        ["账户余额", fmt(raw.balance) + " 元", "", raw.step_name || raw.meter_type || ""],
-        ["筛选气量", fmt(filteredUsage, 1) + " m³", "", `${rows.length} 期`],
-        ["筛选气费", fmt(filteredCharge) + " 元", "accent", `均 ${fmt(avgC)} 元/期`],
-        ["均气量", fmt(avgU, 1) + " m³", "", `全量均 ${fmt(insights.avg_usage, 1)}`],
-        ["均单价", insights.avg_unit_price != null ? fmt(insights.avg_unit_price, 3) : "—", "", "元 / m³"],
-        ["气量环比", momU == null ? "—" : `${momU > 0 ? "+" : ""}${fmt(momU, 1)}%`, momU == null ? "" : (momU >= 0 ? "up" : "down"), "最近一期"],
-        ["气费环比", momC == null ? "—" : `${momC > 0 ? "+" : ""}${fmt(momC, 1)}%`, momC == null ? "" : (momC >= 0 ? "up" : "down"), "最近一期"],
-        ["表读数", fmt((raw.latest || {}).curr_reading, 1), "", raw.meter || ""],
-      ].map(([label, value, cls, hint]) => `
+        ["账户余额", fmt(raw.balance) + " 元", "", raw.step_name || raw.meter_type || "", iconWallet],
+        ["筛选气量", fmt(filteredUsage, 1) + " m³", "", `${rows.length} 期`, iconFlame],
+        ["筛选气费", fmt(filteredCharge) + " 元", "accent", `均 ${fmt(avgC)} 元/期`, iconCoin],
+        ["均气量", fmt(avgU, 1) + " m³", "", `全量均 ${fmt(insights.avg_usage, 1)}`, iconFlame],
+        ["均单价", insights.avg_unit_price != null ? fmt(insights.avg_unit_price, 3) : "—", "", "元 / m³", iconCoin],
+        ["气量环比", momU == null ? "—" : `${momU > 0 ? "+" : ""}${fmt(momU, 1)}%`, momU == null ? "" : (momU >= 0 ? "up" : "down"), "最近一期", iconTrend],
+        ["气费环比", momC == null ? "—" : `${momC > 0 ? "+" : ""}${fmt(momC, 1)}%`, momC == null ? "" : (momC >= 0 ? "up" : "down"), "最近一期", iconTrend],
+        ["表读数", fmt((raw.latest || {}).curr_reading, 1), "", raw.meter || "", iconFlame],
+      ].map(([label, value, cls, hint, icon]) => `
         <article class="kpi">
-          <div class="label">${label}</div>
+          <div class="label">${icon}<span>${label}</span></div>
           <div class="value ${cls}">${value}</div>
           ${hint ? `<div class="hint">${hint}</div>` : ""}
         </article>
       `).join("");
 
-      $("mainChartTitle").textContent = `账期${m.label}趋势`;
+      $("mainChartTitle").innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20V8"/></svg>
+        账期${m.label}趋势`;
       $("mainMeta").textContent = labels.length
         ? `${labels.length} 点 · ${m.unit}${state.focusPeriod ? " · 高亮 " + state.focusPeriod : ""}`
         : "暂无数据";
@@ -541,16 +894,13 @@
         maxV ? maxV * 1.18 : undefined
       );
 
-      // 季节 / 年度：按当前筛选后的 rows 再聚合，保证筛选联动
       const bySeason = {};
       const byYear = {};
       rows.forEach((r) => {
-        const s = bySeason[r.season] || { usage: 0, charge: 0, count: 0 };
-        s.usage += r.usage; s.charge += r.charge; s.count += 1;
-        bySeason[r.season] = s;
-        const y = byYear[r.year] || { usage: 0, charge: 0, count: 0 };
-        y.usage += r.usage; y.charge += r.charge; y.count += 1;
-        byYear[r.year] = y;
+        const s = bySeason[r.season] || { usage: 0, charge: 0 };
+        s.usage += r.usage; s.charge += r.charge; bySeason[r.season] = s;
+        const y = byYear[r.year] || { usage: 0, charge: 0 };
+        y.usage += r.usage; y.charge += r.charge; byYear[r.year] = y;
       });
       const seasonOrder = ["春季", "夏季", "秋季", "冬季", "未知"];
       const sLabels = seasonOrder.filter((s) => bySeason[s]);
@@ -568,17 +918,16 @@
       yearChart = makeBar($("yearChart"), yLabels, yVals, aggColor, aggDigits,
         yVals.length ? Math.max(...yVals) * 1.18 : undefined);
 
-      const unitLabels = labels;
       const unitVals = rows.map((r) => r.unit_price);
-      $("unitMeta").textContent = unitVals.some((v) => v != null)
-        ? `筛选均价 ${fmt(unitVals.filter((v) => v != null).reduce((a, b) => a + b, 0) / unitVals.filter((v) => v != null).length, 3)} 元/m³`
+      const priced = unitVals.filter((v) => v != null);
+      $("unitMeta").textContent = priced.length
+        ? `筛选均价 ${fmt(priced.reduce((a, b) => a + b, 0) / priced.length, 3)} 元/m³`
         : "暂无单价";
-      unitChart = makeLine($("unitChart"), unitLabels, unitVals, "#ab47bc", 3);
+      unitChart = makeLine($("unitChart"), labels, unitVals, 3);
 
-      // 表
       $("billMeta").textContent = rows.length ? `${rows.length} 条（已筛选）` : "暂无";
       if (!rows.length) {
-        $("bills").innerHTML = `<div class="empty">当前筛选无数据，试试放宽范围</div>`;
+        $("bills").innerHTML = `<div class="empty">当前筛选无数据，点「筛选」放宽条件</div>`;
         return;
       }
       const desc = rows.slice().reverse();
@@ -656,8 +1005,20 @@
       }
     };
 
+    $("btnFilter").onclick = openFilterModal;
+    $("btnCloseFilter").onclick = closeFilterModal;
+    $("filterBackdrop").onclick = closeFilterModal;
+    $("btnApplyFilter").onclick = applyFilters;
+    $("btnResetFilter").onclick = () => {
+      Object.assign(draft, { ...DEFAULT_FILTER });
+      renderFilterModalChips();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("filterModal").hidden) closeFilterModal();
+    });
+
+    // 月度数据：不自动轮询；仅手动刷新 / 抓取后回读
     load();
-    setInterval(load, 20000);
   </script>
 </body>
 </html>
