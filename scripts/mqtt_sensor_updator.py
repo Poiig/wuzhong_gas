@@ -52,9 +52,15 @@ class MQTTSensorUpdator:
             logging.info("%s 【%s】 = %s %s", label, entity_id, state, unit or "")
         return ok
 
+    def _purge_legacy_entities(self, postfix: str) -> None:
+        """清掉更名后残留的「近窗」实体（MQTT retain 不会自己消失）。"""
+        for base in ("sensor.window_gas_usage", "sensor.window_gas_charge"):
+            self.mqtt_client.clear_sensor_discovery(base + postfix)
+
     def update_snapshot(self, snap: GasSnapshot) -> None:
         self._save_cache(snap)
         postfix = self._postfix(snap)
+        self._purge_legacy_entities(postfix)
         user_id = snap.entity_key()
         name = snap.address or snap.customer_id or ""
         bill = snap.latest_bill

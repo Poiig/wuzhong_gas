@@ -166,6 +166,22 @@ class MQTTDiscoveryClient:
             logging.error("发布状态失败 %s: %s", entity_id, e)
             return False
 
+    def clear_sensor_discovery(self, entity_id: str) -> bool:
+        """发布空 retain，让 HA 卸掉已废弃的 MQTT Discovery 实体。"""
+        if not self.client or not self.connected:
+            return False
+        try:
+            object_id = entity_id.replace("sensor.", "")
+            prefix = f"{self.mqtt_topic_prefix}/sensor/{object_id}"
+            for suffix in ("config", "state", "attributes"):
+                self.client.publish(f"{prefix}/{suffix}", "", retain=True)
+            self._discovered_entities.discard(entity_id)
+            logging.info("已清理废弃 MQTT 实体: %s", entity_id)
+            return True
+        except Exception as e:
+            logging.error("清理 MQTT 实体失败 %s: %s", entity_id, e)
+            return False
+
     def disconnect(self):
         if self.client:
             self.client.loop_stop()
