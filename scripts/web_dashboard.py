@@ -250,6 +250,15 @@ def _build_reports(bills: list) -> dict:
 def _status_payload() -> dict:
     snap = _load_snapshot() or {}
     bills = snap.get("bills") or []
+    reports = _build_reports(bills)
+    # 月均以抓取端按抄表日摊算为准（含一月跨年），覆盖报表里按账期年粗算的值
+    insights = dict(reports.get("insights") or {})
+    if snap.get("year_avg_usage") is not None:
+        insights["year_avg_usage"] = snap.get("year_avg_usage")
+        insights["year_avg_charge"] = snap.get("year_avg_charge")
+        insights["year_avg_count"] = snap.get("year_avg_count")
+        insights["year_avg_year"] = snap.get("year_avg_year")
+        reports["insights"] = insights
     return {
         "ok": True,
         "fetch": dict(_fetch_state),
@@ -271,7 +280,7 @@ def _status_payload() -> dict:
         "window_charge": snap.get("total_charge", snap.get("window_charge")),
         "latest": (bills[0] if bills else None),
         "bills": bills,
-        "reports": _build_reports(bills),
+        "reports": reports,
     }
 
 

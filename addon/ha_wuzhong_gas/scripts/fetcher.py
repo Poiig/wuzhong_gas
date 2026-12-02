@@ -99,14 +99,77 @@ class GasSnapshot:
         return self.total_charge
 
     def year_averages(self, year: int | None = None) -> tuple[Optional[float], Optional[float], int, str]:
-        """今年已出账期的月均气量/气费。"""
-        y = str(year or datetime.now().year)
-        rows = [b for b in self.bills if str(b.period or "")[:4] == y]
-        if not rows:
-            return None, None, 0, y
-        avg_u = round(sum(b.usage_m3 for b in rows) / len(rows), 1)
-        avg_c = round(sum(b.charge for b in rows) / len(rows), 2)
-        return avg_u, avg_c, len(rows), y
+        """今年月均气量/气费：按抄表日区间归属。
+
+        用量落在「上期抄表日 → 本期抄表日」。一月账单常跨年，只把落在今年内的天数摊进来，
+        再除以今年实际覆盖的自然月数（不是简单按账期条数平均）。
+        """
+        from datetime import date, timedelta
+
+        y = year or datetime.now().year
+        y_s = str(y)
+        year_start = date(y, 1, 1)
+        year_end = date(y, 12, 31)
+
+        def _day(raw: str) -> Optional[date]:
+            s = (raw or "").strip()
+            for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%Y%m%d"):
+                try:
+                    d = datetime.strptime(s, fmt)
+                    return date(d.year, d.month, d.day)
+                except ValueError:
+                    continue
+            return None
+
+        ordered = sorted(
+            (b for b in self.bills if _day(b.copy_date)),
+            key=lambda b: _day(b.copy_date) or date.min,
+        )
+        if not ordered:
+            return None, None, 0, y_s
+
+        total_u = 0.0
+        total_c = 0.0
+        first_in: Optional[date] = None
+        last_in: Optional[date] = None
+
+        for i, bill in enumerate(ordered):
+            end = _day(bill.copy_date)
+            if end is None:
+                continue
+            if i > 0:
+                start = _day(ordered[i - 1].copy_date)
+            else:
+                # 列表里没有上期时，按双月抄表回推约 60 天
+                start = end - timedelta(days=60)
+            if start is None or end <= start:
+                continue
+
+            clip_start = max(start, year_start)
+            clip_end = min(end, year_end)
+            if clip_end <= clip_start:
+                continue
+
+            full_days = (end - start).days
+            clip_days = (clip_end - clip_start).days
+            if full_days <= 0 or clip_days <= 0:
+                continue
+
+            frac = clip_days / full_days
+            total_u += float(bill.usage_m3) * frac
+            total_c += float(bill.charge) * frac
+            if first_in is None or clip_start < first_in:
+                first_in = clip_start
+            if last_in is None or clip_end > last_in:
+                last_in = clip_end
+
+        if first_in is None or last_in is None:
+            return None, None, 0, y_s
+
+        months = (last_in.year - first_in.year) * 12 + last_in.month - first_in.month + 1
+        if months <= 0:
+            return None, None, 0, y_s
+        return round(total_u / months, 1), round(total_c / months, 2), months, y_s
 
     def step_stage(self) -> int:
         return _step_stage(self.step_name)

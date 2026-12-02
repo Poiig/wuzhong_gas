@@ -862,8 +862,8 @@
       const yAvgU = insights.year_avg_usage;
       const yAvgC = insights.year_avg_charge;
       const yHint = insights.year_avg_count
-        ? `${insights.year_avg_year || ""} · ${insights.year_avg_count} 期`
-        : "今年暂无账期";
+        ? `${insights.year_avg_year || ""} · ${insights.year_avg_count} 月`
+        : "今年暂无抄表";
 
       $("kpi").innerHTML = [
         ["账户余额", fmt(raw.balance) + " 元", "", raw.step_name || raw.meter_type || "", iconWallet],

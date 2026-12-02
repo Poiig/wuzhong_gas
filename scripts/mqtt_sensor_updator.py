@@ -182,8 +182,8 @@ class MQTTSensorUpdator:
             year_attrs = {
                 **attrs_common,
                 "year": avg_y,
-                "period_count": avg_n,
-                "note": f"{avg_y} 年已出账期平均值",
+                "month_count": avg_n,
+                "note": f"{avg_y} 年按抄表日摊算（跨年账期按天切开）/{avg_n} 月",
             }
             self._publish(
                 YEAR_AVG_USAGE_SENSOR_NAME,
