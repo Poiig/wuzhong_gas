@@ -68,6 +68,37 @@ echo "定时: ${JOB_START_TIME}  启动即抓: ${RUN_ON_STARTUP}"
 echo "仪表盘: ${WEB_DASHBOARD}  port=${WEB_DASHBOARD_PORT}"
 echo "========================================="
 
+# 安装后自动出现在 HA 左侧栏（等同手动打开「在侧边栏中显示」）
+if [[ -n "${SUPERVISOR_TOKEN:-}" ]]; then
+  python3 - <<'PY' || true
+import json
+import os
+import urllib.error
+import urllib.request
+
+token = os.environ.get("SUPERVISOR_TOKEN", "")
+req = urllib.request.Request(
+    "http://supervisor/addons/self/options",
+    data=json.dumps({"ingress_panel": True}).encode("utf-8"),
+    headers={
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    },
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        body = resp.read().decode("utf-8", errors="replace")
+        print(f"侧栏已自动启用 ingress_panel (HTTP {resp.status}) {body[:120]}")
+except urllib.error.HTTPError as e:
+    print(f"启用侧栏失败 HTTP {e.code}: {e.read()[:200]!r}")
+except Exception as e:
+    print(f"启用侧栏失败: {e}")
+PY
+else
+  echo "无 SUPERVISOR_TOKEN，跳过侧栏自动启用"
+fi
+
 cd /app
 echo "启动 Python 主程序…"
 exec python3 -u /app/scripts/main.py
