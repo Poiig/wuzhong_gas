@@ -27,8 +27,10 @@
 发版时同时更新：
 
 1. `addon/ha_wuzhong_gas/config.yaml` → `version`
-2. `CHANGELOG.md` 顶部条目
+2. 根目录 `CHANGELOG.md` 顶部条目，并保证 `bash scripts/sync_addon.sh` 把它拷到 `addon/ha_wuzhong_gas/CHANGELOG.md`
 3. 若 README 写了「版本 ≥ x.y.z」门槛，一并改
+
+**重要**：HA Supervisor 更新弹窗 / Changelog 页只读 **Add-on 目录内** 的 `CHANGELOG.md`（与 `config.yaml` 同级）。只写仓库根目录会出现 `No changelog found for app …`。
 
 不要为纯文档/注释单独升版本，除非用户要求发版。
 

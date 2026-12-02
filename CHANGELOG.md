@@ -2,6 +2,13 @@
 
 版本策略见 [AGENTS.md](AGENTS.md)：只有破坏性大改才升 MAJOR；功能升 MINOR；修复升 PATCH。
 
+## [1.4.2] — 2026-12-02
+
+### Fixed
+
+- 将 `CHANGELOG.md` 放到 Add-on 目录（`addon/ha_wuzhong_gas/`），修复更新弹窗「No changelog found」
+- `sync_addon.sh` 同步根目录 Changelog 到 Add-on 包
+
 ## [1.4.1] — 2026-12-02
 
 ### Changed

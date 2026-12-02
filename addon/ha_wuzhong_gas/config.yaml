@@ -1,6 +1,6 @@
 name: "吴中燃气用气数据"
 description: "通过微信端 HTML 接口同步吴中燃气余额、气量、气费与表底到 Home Assistant（MQTT Discovery / REST）"
-version: "1.4.1"
+version: "1.4.2"
 slug: "ha_wuzhong_gas"
 url: "https://github.com/Poiig/wuzhong_gas"
 arch:
