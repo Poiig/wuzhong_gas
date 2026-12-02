@@ -13,6 +13,10 @@ services:
     environment:
       - TZ=Asia/Shanghai
       - PYTHON_IN_DOCKER=PYTHON_IN_DOCKER
+      - WEB_DASHBOARD=true
+      - WEB_DASHBOARD_PORT=8099
+    ports:
+      - "8099:8099"
     volumes:
       - ./data:/data
       - ./.env:/data/.env:ro

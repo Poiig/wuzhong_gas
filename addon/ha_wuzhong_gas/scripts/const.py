@@ -28,10 +28,11 @@ SENSOR_LABELS = {
 
 
 def get_data_dir() -> str:
-    """Docker 用 /data，本地用项目 data/。"""
+    """Docker / Add-on 用 /data，本地用项目 data/。"""
     if "PYTHON_IN_DOCKER" in os.environ:
-        return "/data"
-    data_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+        data_dir = "/data"
+    else:
+        data_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
     os.makedirs(data_dir, exist_ok=True)
     return data_dir
 

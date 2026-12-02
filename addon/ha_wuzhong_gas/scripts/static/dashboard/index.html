@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>吴中燃气</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --line: #2a3544;
+      --text: #e8eef5;
+      --muted: #8b9bb0;
+      --blue: #3fa0ff;
+      --orange: #ff9500;
+      --ok: #3dd68c;
+      --bad: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #152033, var(--bg));
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 650;
+    }
+    header .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--blue);
+      color: #041018;
+      font-weight: 600;
+    }
+    button.secondary { background: #243247; color: var(--text); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    main { padding: 16px 20px 32px; max-width: 980px; margin: 0 auto; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .card .label { color: var(--muted); font-size: 0.8rem; }
+    .card .value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.01em;
+    }
+    .card .value.accent { color: var(--orange); }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #243247;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .pill.ok { background: rgba(61,214,140,.15); color: var(--ok); }
+    .pill.bad { background: rgba(255,107,107,.15); color: var(--bad); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+    .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+    .err { color: var(--bad); font-size: 0.85rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>吴中燃气</h1>
+      <div class="sub" id="subtitle">加载中…</div>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="btnRefresh" type="button">刷新</button>
+      <button id="btnFetch" type="button">立即抓取</button>
+    </div>
+  </header>
+  <main>
+    <div class="meta" id="statusLine"></div>
+    <div class="grid" id="kpi"></div>
+    <div class="card">
+      <div class="label" style="margin-bottom:10px;">缴费记录</div>
+      <div id="bills"></div>
+    </div>
+    <div class="err" id="err"></div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function fmt(n, digits = 2) {
+      if (n === null || n === undefined || n === "") return "—";
+      const x = Number(n);
+      return Number.isFinite(x) ? x.toFixed(digits) : String(n);
+    }
+
+    function render(data) {
+      const latest = data.latest || {};
+      $("subtitle").textContent = [data.address, data.customer_id].filter(Boolean).join(" · ") || "暂无缓存";
+      const fetch = data.fetch || {};
+      const pills = [];
+      pills.push(`<span class="pill ${fetch.running ? "ok" : ""}">${fetch.running ? "抓取中" : "空闲"}</span>`);
+      if (data.mqtt_host) pills.push(`<span class="pill">MQTT ${data.mqtt_host}</span>`);
+      else if (data.hass_url) pills.push(`<span class="pill">REST</span>`);
+      pills.push(`<span class="pill">定时 ${data.job_start_time || "—"}</span>`);
+      if (fetch.last_ok_at) pills.push(`<span class="pill ok">上次成功 ${fetch.last_ok_at}</span>`);
+      if (fetch.last_error) pills.push(`<span class="pill bad">${fetch.last_error}</span>`);
+      $("statusLine").innerHTML = pills.join("") +
+        (data.fetched_at ? `<div style="margin-top:8px">缓存时间：${data.fetched_at}</div>` : "");
+
+      $("kpi").innerHTML = [
+        ["余额", fmt(data.balance) + " 元", ""],
+        ["最近气费", fmt(latest.charge) + " 元", "accent"],
+        ["最近气量", fmt(latest.usage_m3, 1) + " m³", ""],
+        ["表读数", fmt(latest.curr_reading ?? data.detail_reading, 1), ""],
+        ["阶梯", data.step_name || ("第" + (data.step_stage || "—") + "档"), ""],
+        ["近窗气量", fmt(data.window_usage, 1) + " m³", ""],
+      ].map(([label, value, cls]) => `
+        <div class="card">
+          <div class="label">${label}</div>
+          <div class="value ${cls}">${value}</div>
+        </div>
+      `).join("");
+
+      const bills = data.bills || [];
+      if (!bills.length) {
+        $("bills").innerHTML = `<div class="empty">暂无缴费记录，点「立即抓取」拉取</div>`;
+        return;
+      }
+      $("bills").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>账期</th><th>缴费日</th><th>气费</th><th>气量</th>
+              <th>上期</th><th>本期</th><th>抄表</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${bills.map(b => `
+              <tr>
+                <td>${b.period || ""}</td>
+                <td>${b.pay_date || ""}</td>
+                <td>${fmt(b.charge)}</td>
+                <td>${fmt(b.usage_m3, 1)}</td>
+                <td>${fmt(b.prev_reading, 1)}</td>
+                <td>${fmt(b.curr_reading, 1)}</td>
+                <td>${b.copy_date || ""}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function load() {
+      $("err").textContent = "";
+      try {
+        const res = await fetch("./api/status", { cache: "no-store" });
+        const data = await res.json();
+        render(data);
+        $("btnFetch").disabled = !!(data.fetch && data.fetch.running);
+      } catch (e) {
+        $("err").textContent = "加载失败：" + e;
+      }
+    }
+
+    $("btnRefresh").onclick = load;
+    $("btnFetch").onclick = async () => {
+      $("btnFetch").disabled = true;
+      try {
+        await fetch("./api/fetch", { method: "POST" });
+        setTimeout(load, 800);
+        setTimeout(load, 2500);
+      } catch (e) {
+        $("err").textContent = "触发失败：" + e;
+        $("btnFetch").disabled = false;
+      }
+    };
+
+    load();
+    setInterval(load, 15000);
+  </script>
+</body>
+</html>

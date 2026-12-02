@@ -32,6 +32,8 @@ if [[ ! -f "${CONFIG_PATH}" ]]; then
 fi
 
 export PYTHON_IN_DOCKER="PYTHON_IN_DOCKER"
+export PYTHONUNBUFFERED=1
+export PYTHONPATH="/app/scripts:${PYTHONPATH:-}"
 export WG_CUSTOMER_GUID="$(json_get wg_customer_guid "")"
 export WG_BASE_URL="$(json_get wg_base_url "http://wechat.szwzgas.com/Template1/WebForm")"
 export ENABLE_HA_PUSH="$(json_get enable_ha_push true)"
@@ -49,6 +51,8 @@ export JOB_START_TIME="$(json_get job_start_time 08:00)"
 export REPUBLISH_INTERVAL_MINUTES="$(json_get republish_interval_minutes 30)"
 export RUN_ON_STARTUP="$(json_get run_on_startup true)"
 export IMPORT_HA_HISTORY="$(json_get import_ha_history true)"
+export WEB_DASHBOARD="$(json_get web_dashboard true)"
+export WEB_DASHBOARD_PORT="$(json_get web_dashboard_port 8099)"
 export LOG_LEVEL="$(json_get log_level INFO)"
 
 echo "========================================="
@@ -61,7 +65,9 @@ else
   echo "推送方式: REST API (${HASS_URL})"
 fi
 echo "定时: ${JOB_START_TIME}  启动即抓: ${RUN_ON_STARTUP}"
+echo "仪表盘: ${WEB_DASHBOARD}  port=${WEB_DASHBOARD_PORT}"
 echo "========================================="
 
 cd /app
-exec python3 scripts/main.py
+echo "启动 Python 主程序…"
+exec python3 -u /app/scripts/main.py

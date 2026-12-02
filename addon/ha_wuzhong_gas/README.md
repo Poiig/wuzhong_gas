@@ -4,6 +4,8 @@
 
 [![打开 HA 并添加本 Add-on 仓库](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FPoiig%2Fwuzhong_gas)
 
+安装并启动后，左侧会出现 **「吴中燃气」** 侧栏（Ingress 仪表盘）。日志页会输出抓取摘要。
+
 ## 配置
 
 见 `config.yaml`。推荐填写 `mqtt_host` 使用 MQTT Discovery；否则配置 `hass_url` + `hass_token`。
