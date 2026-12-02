@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "自定义版本号（留空则用当前日期时间如 20261201-1650）"
+        description: "自定义版本号（留空则读 addon/ha_wuzhong_gas/config.yaml 的 version）"
         required: false
         type: string
         default: ""
@@ -44,19 +44,26 @@ jobs:
           echo "dh_user=${DH_USER}" >> "$GITHUB_OUTPUT"
           echo "dh_repo=${DH_USER}/wuzhong_gas" >> "$GITHUB_OUTPUT"
 
+          # 版本优先级：手动输入 > git tag(v*) > Add-on config.yaml
           if [ -n "${{ inputs.version }}" ]; then
-            TAG="${{ inputs.version }}"
-          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            TAG="${GITHUB_REF_NAME}"
+            RAW="${{ inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RAW="${GITHUB_REF_NAME}"
           else
-            TAG="$(date +%Y%m%d-%H%M)"
+            RAW="$(grep -E '^version:' addon/ha_wuzhong_gas/config.yaml | head -1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          fi
+          TAG="${RAW#v}"
+          if [ -z "${TAG}" ]; then
+            echo "无法解析版本号" >&2
+            exit 1
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "tag_v=v${TAG}" >> "$GITHUB_OUTPUT"
           BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           echo "build_date=${BUILD_DATE}" >> "$GITHUB_OUTPUT"
           echo "GHCR: ghcr.io/${REPO_LOWER}"
           echo "Docker Hub: docker.io/${DH_USER}/wuzhong_gas"
-          echo "Tag: ${TAG}"
+          echo "本次版本: ${TAG}（同时推 latest 与 v${TAG}）"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -77,19 +84,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Docker metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: |
-            ghcr.io/${{ steps.vars.outputs.repo_lower }}
-            docker.io/${{ steps.vars.outputs.dh_repo }}
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=${{ steps.vars.outputs.tag }}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-
       - name: Build and push (GHCR + Docker Hub)
         uses: docker/build-push-action@v6
         with:
@@ -97,8 +91,13 @@ jobs:
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: |
+            ghcr.io/${{ steps.vars.outputs.repo_lower }}:latest
+            ghcr.io/${{ steps.vars.outputs.repo_lower }}:${{ steps.vars.outputs.tag }}
+            ghcr.io/${{ steps.vars.outputs.repo_lower }}:${{ steps.vars.outputs.tag_v }}
+            docker.io/${{ steps.vars.outputs.dh_repo }}:latest
+            docker.io/${{ steps.vars.outputs.dh_repo }}:${{ steps.vars.outputs.tag }}
+            docker.io/${{ steps.vars.outputs.dh_repo }}:${{ steps.vars.outputs.tag_v }}
           build-args: |
             VERSION=${{ steps.vars.outputs.tag }}
             BUILD_DATE=${{ steps.vars.outputs.build_date }}
@@ -128,6 +127,8 @@ jobs:
           DH_USER="${{ steps.vars.outputs.dh_user }}"
           DH_TOKEN="${{ secrets.DOCKERHUB_TOKEN }}"
           REPO="wuzhong_gas"
+          KEEP_TAG="${{ steps.vars.outputs.tag }}"
+          KEEP_TAG_V="${{ steps.vars.outputs.tag_v }}"
 
           TOKEN=$(curl -s -H "Content-Type: application/json" \
             -X POST "https://hub.docker.com/v2/users/login/" \
@@ -140,10 +141,11 @@ jobs:
 
           TAGS=$(curl -s -H "Authorization: JWT ${TOKEN}" \
             "https://hub.docker.com/v2/repositories/${DH_USER}/${REPO}/tags/?page_size=100&ordering=-last_updated" \
-            | jq -r '.results[] | select(.name != "latest") | .name')
+            | jq -r --arg k "$KEEP_TAG" --arg kv "$KEEP_TAG_V" \
+              '.results[] | select(.name != "latest" and .name != $k and .name != $kv) | .name')
 
           TOTAL=$(echo "$TAGS" | grep -c . || true)
-          echo "Docker Hub 共 ${TOTAL} 个版本标签（不含 latest）"
+          echo "Docker Hub 共 ${TOTAL} 个版本标签（不含 latest / 当前版本）"
 
           if [ "$TOTAL" -le 10 ]; then
             echo "未超过 10 个，无需清理"
@@ -168,8 +170,9 @@ jobs:
             echo ""
             echo "| 注册表 | latest | 版本 |"
             echo "|--------|--------|------|"
-            echo "| GHCR | \`ghcr.io/${{ steps.vars.outputs.repo_lower }}:latest\` | \`ghcr.io/${{ steps.vars.outputs.repo_lower }}:${{ steps.vars.outputs.tag }}\` |"
-            echo "| Docker Hub | \`${DH_REPO}:latest\` | \`${DH_REPO}:${{ steps.vars.outputs.tag }}\` |"
+            echo "| GHCR | \`ghcr.io/${{ steps.vars.outputs.repo_lower }}:latest\` | \`:${{ steps.vars.outputs.tag }}\` / \`:${{ steps.vars.outputs.tag_v }}\` |"
+            echo "| Docker Hub | \`${DH_REPO}:latest\` | \`:${{ steps.vars.outputs.tag }}\` / \`:${{ steps.vars.outputs.tag_v }}\` |"
             echo ""
+            echo "版本与 Add-on \`config.yaml\` 对齐；同时推 \`latest\`。"
             echo "GHCR 首次若拉取 403：把 package 设为 Public。Docker Hub 默认公开。"
           } >> "$GITHUB_STEP_SUMMARY"
