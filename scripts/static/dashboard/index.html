@@ -10,7 +10,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <style>
     :root {
-      /* 对齐 HA 深色主题：底 #111、卡片 #1c1c1c */
       --bg: #111111;
       --card: #1c1c1c;
       --muted-bg: #2b2b2b;
@@ -21,12 +20,11 @@
       --warn: #ff9800;
       --ok: #4caf50;
       --danger: #f44336;
-      --focus: #03a9f4;
+      --violet: #ab47bc;
       --radius: 8px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
-
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body {
@@ -36,125 +34,131 @@
       color: var(--text);
       line-height: 1.45;
     }
-    button {
+    button, .chip {
       font: inherit;
       border: 0;
-      border-radius: 6px;
-      padding: 10px 16px;
-      min-height: 40px;
       cursor: pointer;
-      transition: background 120ms ease, opacity 120ms ease;
+      transition: background 120ms ease, color 120ms ease, opacity 120ms ease, border-color 120ms ease;
     }
-    button:focus-visible {
-      outline: 2px solid var(--focus);
+    button:focus-visible, .chip:focus-visible {
+      outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #000; font-weight: 600; }
+    .btn {
+      border-radius: 6px;
+      padding: 10px 16px;
+      min-height: 40px;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--primary); color: #000; }
     .btn-primary:hover:not(:disabled) { background: #29b6f6; }
-    .btn-secondary { background: var(--muted-bg); color: var(--text); font-weight: 500; }
+    .btn-secondary { background: var(--muted-bg); color: var(--text); }
     .btn-secondary:hover:not(:disabled) { background: #3a3a3a; }
 
-    .shell {
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      padding: 12px 16px 32px;
-    }
+    .shell { width: 100%; padding: 12px 16px 36px; }
     header.app-header {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--card);
+      display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      margin-bottom: 12px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);
     }
     .brand { display: flex; gap: 10px; align-items: center; min-width: 0; }
     .brand-mark {
-      width: 36px; height: 36px; border-radius: 8px; flex: none;
-      background: var(--primary);
+      width: 36px; height: 36px; border-radius: 8px; flex: none; background: var(--primary);
       display: grid; place-items: center;
     }
     .brand-mark svg { width: 20px; height: 20px; color: #000; }
     .brand h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
     .brand .sub {
       margin-top: 2px; color: var(--muted); font-size: 0.82rem;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      max-width: min(70vw, 640px);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(70vw, 640px);
     }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .status-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
-    .pill {
-      display: inline-flex; align-items: center;
-      padding: 3px 9px; border-radius: 999px;
-      background: var(--muted-bg); color: var(--muted); font-size: 0.75rem;
+    .status-row, .chip-row {
+      display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px;
     }
-    .pill.ok { background: rgba(76, 175, 80, 0.18); color: #81c784; }
-    .pill.warn { background: rgba(255, 152, 0, 0.18); color: #ffb74d; }
-    .pill.bad { background: rgba(244, 67, 54, 0.18); color: #e57373; }
+    .chip-row { align-items: center; }
+    .chip-row .group-label {
+      color: var(--muted); font-size: 0.75rem; margin-right: 2px; white-space: nowrap;
+    }
+    .pill, .chip, .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem;
+      white-space: nowrap; max-width: 100%;
+    }
+    .pill { background: var(--muted-bg); color: var(--muted); }
+    .pill.ok { background: rgba(76,175,80,.18); color: #81c784; }
+    .pill.warn { background: rgba(255,152,0,.18); color: #ffb74d; }
+    .pill.bad { background: rgba(244,67,54,.18); color: #e57373; }
+
+    .chip {
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border); min-height: 32px;
+    }
+    .chip:hover { border-color: #555; color: var(--text); }
+    .chip.active {
+      background: rgba(3,169,244,.16); border-color: var(--primary); color: #81d4fa; font-weight: 600;
+    }
+    .tag { background: var(--muted-bg); color: var(--text); border: 1px solid transparent; }
+    .tag.peak_usage, .tag.peak_charge, .tag.peak_unit { background: rgba(255,152,0,.16); color: #ffb74d; }
+    .tag.low_usage { background: rgba(3,169,244,.14); color: #81d4fa; }
+    .tag.mom_up { background: rgba(244,67,54,.14); color: #e57373; }
+    .tag.mom_down { background: rgba(76,175,80,.14); color: #81c784; }
+    .tag[aria-pressed="true"] { border-color: var(--primary); }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 8px; margin-bottom: 12px;
     }
     .kpi {
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 12px 14px;
+      border: 1px solid var(--border); background: var(--card);
+      border-radius: var(--radius); padding: 10px 12px;
     }
-    .kpi .label { color: var(--muted); font-size: 0.76rem; }
+    .kpi .label { color: var(--muted); font-size: 0.74rem; }
     .kpi .value {
-      margin-top: 4px;
-      font-size: 1.28rem;
-      font-weight: 650;
+      margin-top: 3px; font-size: 1.2rem; font-weight: 650;
       font-variant-numeric: tabular-nums;
     }
     .kpi .value.accent { color: var(--warn); }
-    .kpi .hint { margin-top: 3px; color: var(--muted); font-size: 0.72rem; }
+    .kpi .value.up { color: #e57373; }
+    .kpi .value.down { color: #81c784; }
+    .kpi .hint { margin-top: 2px; color: var(--muted); font-size: 0.7rem; }
 
     .section {
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 14px 14px 16px;
-      margin-bottom: 12px;
+      border: 1px solid var(--border); background: var(--card);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
     }
     .section-head {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       margin-bottom: 8px;
     }
     .section-head h2 { margin: 0; font-size: 0.95rem; font-weight: 600; }
     .section-head .meta { color: var(--muted); font-size: 0.76rem; }
 
-    /* 报表纵向铺满，给足高度 */
     .chart-wrap {
-      position: relative;
-      width: 100%;
-      height: min(42vh, 420px);
-      min-height: 300px;
+      position: relative; width: 100%;
+      height: min(44vh, 440px); min-height: 300px;
     }
-    .chart-wrap.year { height: min(32vh, 300px); min-height: 240px; }
+    .chart-wrap.mid { height: min(34vh, 320px); min-height: 240px; }
+
+    .split {
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 12px;
+    }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
 
     table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      font-variant-numeric: tabular-nums;
+      width: 100%; border-collapse: collapse;
+      font-size: 0.86rem; font-variant-numeric: tabular-nums;
     }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 0.74rem; font-weight: 600; }
     tbody tr:hover td { background: rgba(255,255,255,.03); }
-    .empty, .err {
-      color: var(--muted); text-align: center; padding: 24px 8px; font-size: 0.9rem;
-    }
+    tbody tr.hl td { background: rgba(3,169,244,.08); }
+    .delta-up { color: #e57373; }
+    .delta-down { color: #81c784; }
+    .empty, .err { color: var(--muted); text-align: center; padding: 24px 8px; font-size: 0.9rem; }
     .err { color: #e57373; text-align: left; padding: 8px 0 0; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
@@ -168,7 +172,7 @@
     <header class="app-header">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 3c2 3 5 5 5 9a5 5 0 1 1-10 0c0-4 3-6 5-9z"/>
           </svg>
         </div>
@@ -178,36 +182,51 @@
         </div>
       </div>
       <div class="actions">
-        <button class="btn-secondary" id="btnRefresh" type="button">刷新</button>
-        <button class="btn-primary" id="btnFetch" type="button">立即抓取</button>
+        <button class="btn btn-secondary" id="btnRefresh" type="button">刷新</button>
+        <button class="btn btn-primary" id="btnFetch" type="button">立即抓取</button>
       </div>
     </header>
 
     <div class="status-row" id="statusLine" aria-live="polite"></div>
     <div class="kpi-grid" id="kpi"></div>
 
-    <section class="section">
-      <div class="section-head">
-        <h2>账期气量趋势</h2>
-        <div class="meta" id="usageMeta">—</div>
-      </div>
-      <div class="chart-wrap"><canvas id="usageChart" aria-label="账期气量柱状图"></canvas></div>
-    </section>
+    <div class="chip-row" id="rangeFilters" role="group" aria-label="账期范围"></div>
+    <div class="chip-row" id="yearFilters" role="group" aria-label="年份"></div>
+    <div class="chip-row" id="seasonFilters" role="group" aria-label="季节"></div>
+    <div class="chip-row" id="metricFilters" role="group" aria-label="指标"></div>
+    <div class="chip-row" id="insightTags" role="status" aria-atomic="true"></div>
 
     <section class="section">
       <div class="section-head">
-        <h2>账期气费趋势</h2>
-        <div class="meta" id="chargeMeta">—</div>
+        <h2 id="mainChartTitle">账期趋势</h2>
+        <div class="meta" id="mainMeta">—</div>
       </div>
-      <div class="chart-wrap"><canvas id="chargeChart" aria-label="账期气费柱状图"></canvas></div>
+      <div class="chart-wrap"><canvas id="mainChart" aria-label="主趋势图"></canvas></div>
     </section>
+
+    <div class="split">
+      <section class="section" style="margin:0">
+        <div class="section-head">
+          <h2>季节对比</h2>
+          <div class="meta" id="seasonMeta">—</div>
+        </div>
+        <div class="chart-wrap mid"><canvas id="seasonChart" aria-label="季节对比图"></canvas></div>
+      </section>
+      <section class="section" style="margin:0">
+        <div class="section-head">
+          <h2>年度汇总</h2>
+          <div class="meta" id="yearMeta">—</div>
+        </div>
+        <div class="chart-wrap mid"><canvas id="yearChart" aria-label="年度汇总图"></canvas></div>
+      </section>
+    </div>
 
     <section class="section">
       <div class="section-head">
-        <h2>年度气费汇总</h2>
-        <div class="meta" id="yearMeta">—</div>
+        <h2>单价趋势</h2>
+        <div class="meta" id="unitMeta">元 / m³</div>
       </div>
-      <div class="chart-wrap year"><canvas id="yearChart" aria-label="年度气费柱状图"></canvas></div>
+      <div class="chart-wrap mid"><canvas id="unitChart" aria-label="单价趋势图"></canvas></div>
     </section>
 
     <section class="section">
@@ -229,10 +248,19 @@
     })();
     const api = (path) => new URL(path.replace(/^\//, ""), BASE).toString();
 
-    let usageChart, chargeChart, yearChart;
     if (typeof Chart !== "undefined" && typeof ChartDataLabels !== "undefined") {
       Chart.register(ChartDataLabels);
     }
+
+    let raw = null;
+    let mainChart, seasonChart, yearChart, unitChart;
+    const state = {
+      range: "all",      // all | last6 | last12
+      year: "all",
+      season: "all",
+      metric: "usage",  // usage | charge | unit
+      focusPeriod: "",
+    };
 
     function fmt(n, digits = 2) {
       if (n === null || n === undefined || n === "") return "—";
@@ -240,18 +268,21 @@
       return Number.isFinite(x) ? x.toFixed(digits) : String(n);
     }
 
-    function chartDefaults() {
-      Chart.defaults.color = "#9b9b9b";
-      Chart.defaults.borderColor = "rgba(255,255,255,0.08)";
-      Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    function metricMeta(metric) {
+      if (metric === "charge") return { key: "charge", label: "气费", unit: "元", digits: 2, color: "rgba(255,152,0,0.82)" };
+      if (metric === "unit") return { key: "unit_price", label: "单价", unit: "元/m³", digits: 3, color: "rgba(171,71,188,0.82)" };
+      return { key: "usage", label: "气量", unit: "m³", digits: 1, color: "rgba(3,169,244,0.82)" };
     }
 
-    function destroyCharts() {
-      [usageChart, chargeChart, yearChart].forEach((c) => c && c.destroy());
-      usageChart = chargeChart = yearChart = null;
+    function filterSeries(series) {
+      let rows = series.slice();
+      if (state.year !== "all") rows = rows.filter((r) => r.year === state.year);
+      if (state.season !== "all") rows = rows.filter((r) => r.season === state.season);
+      if (state.range === "last6") rows = rows.slice(-6);
+      if (state.range === "last12") rows = rows.slice(-12);
+      return rows;
     }
 
-    /** 柱顶/点上数值：点少全显，点多只显非零，极窄屏只显最大 */
     function topLabels(total, digits) {
       const narrow = window.innerWidth < 640;
       return {
@@ -267,7 +298,7 @@
         formatter: (v) => {
           const n = Number(v);
           if (!Number.isFinite(n)) return "";
-          return Number.isInteger(n) ? String(n) : n.toFixed(digits);
+          return Number.isInteger(n) && digits <= 1 ? String(n) : n.toFixed(digits);
         },
         color: "#e1e1e1",
         font: { size: 11, weight: "600" },
@@ -278,16 +309,77 @@
       };
     }
 
-    function makeBarChart(canvas, labels, data, color, digits, yPad) {
+    function destroyCharts() {
+      [mainChart, seasonChart, yearChart, unitChart].forEach((c) => c && c.destroy());
+      mainChart = seasonChart = yearChart = unitChart = null;
+    }
+
+    function makeBar(canvas, labels, data, color, digits, suggestedMax) {
       return new Chart(canvas, {
         type: "bar",
         data: {
           labels,
           datasets: [{
             data,
-            backgroundColor: color,
+            backgroundColor: labels.map((p) =>
+              state.focusPeriod && p === state.focusPeriod
+                ? color.replace("0.82", "1")
+                : color
+            ),
             borderRadius: 4,
-            maxBarThickness: 48,
+            maxBarThickness: 44,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 22 } },
+          onClick: (_e, els) => {
+            if (!els.length) return;
+            const p = labels[els[0].index];
+            state.focusPeriod = state.focusPeriod === p ? "" : p;
+            renderAll();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "rgba(28,28,28,0.96)",
+              titleColor: "#e1e1e1",
+              bodyColor: "#cfcfcf",
+              borderColor: "#333",
+              borderWidth: 1,
+            },
+            datalabels: topLabels(labels.length, digits),
+          },
+          scales: {
+            x: {
+              ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 16 },
+              grid: { display: false },
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax,
+              grid: { color: "rgba(255,255,255,0.06)" },
+            },
+          },
+        },
+      });
+    }
+
+    function makeLine(canvas, labels, data, color, digits) {
+      return new Chart(canvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            data,
+            borderColor: "#ab47bc",
+            backgroundColor: "rgba(171,71,188,0.15)",
+            fill: true,
+            tension: 0.25,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            spanGaps: true,
           }],
         },
         options: {
@@ -303,80 +395,126 @@
               borderColor: "#333",
               borderWidth: 1,
             },
-            datalabels: topLabels(labels.length, digits),
+            datalabels: {
+              display: (ctx) => {
+                const v = ctx.dataset.data[ctx.dataIndex];
+                return v != null && Number(v) > 0;
+              },
+              formatter: (v) => fmt(v, digits),
+              color: "#e1e1e1",
+              font: { size: 10, weight: "600" },
+              align: "top",
+              anchor: "end",
+              offset: 2,
+            },
           },
           scales: {
-            x: {
-              ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 16 },
-              grid: { display: false },
-            },
-            y: {
-              beginAtZero: true,
-              suggestedMax: yPad,
-              grid: { color: "rgba(255,255,255,0.06)" },
-              ticks: { precision: digits === 0 ? 0 : undefined },
-            },
+            x: { ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 16 }, grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" } },
           },
         },
       });
     }
 
-    function renderCharts(reports) {
-      if (typeof Chart === "undefined") return;
-      chartDefaults();
-      destroyCharts();
-      const labels = reports.labels || [];
-      const usage = reports.usage || [];
-      const charge = reports.charge || [];
+    function renderChips() {
+      const reports = raw.reports || {};
       const years = reports.years || [];
-      const yearCharge = reports.year_charge || [];
+      const seasons = reports.season_labels || [];
 
-      $("usageMeta").textContent = labels.length ? `${labels.length} 个账期 · 单位 m³` : "暂无数据";
-      $("chargeMeta").textContent = charge.length
-        ? `合计 ¥${fmt(charge.reduce((a, b) => a + Number(b || 0), 0))} · 单位 元`
-        : "暂无数据";
-      $("yearMeta").textContent = years.length ? years.join(" / ") + " · 单位 元" : "暂无数据";
+      const rangeOpts = [
+        ["all", "全部账期"],
+        ["last12", "近12期"],
+        ["last6", "近6期"],
+      ];
+      $("rangeFilters").innerHTML =
+        `<span class="group-label">范围</span>` +
+        rangeOpts.map(([v, t]) =>
+          `<button type="button" class="chip ${state.range === v ? "active" : ""}" data-k="range" data-v="${v}">${t}</button>`
+        ).join("");
 
-      const maxUsage = Math.max(0, ...usage.map(Number));
-      const maxCharge = Math.max(0, ...charge.map(Number));
-      const maxYear = Math.max(0, ...yearCharge.map(Number));
+      $("yearFilters").innerHTML =
+        `<span class="group-label">年份</span>` +
+        `<button type="button" class="chip ${state.year === "all" ? "active" : ""}" data-k="year" data-v="all">全部年份</button>` +
+        years.map((y) =>
+          `<button type="button" class="chip ${state.year === y ? "active" : ""}" data-k="year" data-v="${y}">${y}</button>`
+        ).join("");
 
-      usageChart = makeBarChart(
-        $("usageChart"), labels, usage, "rgba(3,169,244,0.82)", 1, maxUsage ? maxUsage * 1.18 : undefined
-      );
-      chargeChart = makeBarChart(
-        $("chargeChart"), labels, charge, "rgba(255,152,0,0.82)", 2, maxCharge ? maxCharge * 1.18 : undefined
-      );
-      yearChart = makeBarChart(
-        $("yearChart"), years, yearCharge, "rgba(76,175,80,0.82)", 2, maxYear ? maxYear * 1.18 : undefined
-      );
+      $("seasonFilters").innerHTML =
+        `<span class="group-label">季节</span>` +
+        `<button type="button" class="chip ${state.season === "all" ? "active" : ""}" data-k="season" data-v="all">全部季节</button>` +
+        seasons.map((s) =>
+          `<button type="button" class="chip ${state.season === s ? "active" : ""}" data-k="season" data-v="${s}">${s}</button>`
+        ).join("");
+
+      const metrics = [
+        ["usage", "气量"],
+        ["charge", "气费"],
+        ["unit", "单价"],
+      ];
+      $("metricFilters").innerHTML =
+        `<span class="group-label">指标</span>` +
+        metrics.map(([v, t]) =>
+          `<button type="button" class="chip ${state.metric === v ? "active" : ""}" data-k="metric" data-v="${v}">${t}</button>`
+        ).join("");
+
+      const tags = reports.tags || [];
+      $("insightTags").innerHTML =
+        `<span class="group-label">洞察</span>` +
+        (tags.length
+          ? tags.map((t) =>
+              `<button type="button" class="tag ${t.kind}" aria-pressed="${state.focusPeriod === t.period}" data-period="${t.period || ""}">${t.label}</button>`
+            ).join("")
+          : `<span class="pill">暂无洞察</span>`);
+
+      document.querySelectorAll("[data-k]").forEach((el) => {
+        el.onclick = () => {
+          state[el.dataset.k] = el.dataset.v;
+          state.focusPeriod = "";
+          renderAll();
+        };
+      });
+      document.querySelectorAll("#insightTags [data-period]").forEach((el) => {
+        el.onclick = () => {
+          const p = el.dataset.period;
+          state.focusPeriod = state.focusPeriod === p ? "" : p;
+          renderAll();
+        };
+      });
     }
 
-    function render(data) {
-      const latest = data.latest || {};
-      const reports = data.reports || {};
-      $("subtitle").textContent = [data.address, data.customer_id].filter(Boolean).join(" · ") || "暂无缓存";
+    function renderAll() {
+      if (!raw) return;
+      const reports = raw.reports || {};
+      const seriesAll = reports.series || [];
+      const rows = filterSeries(seriesAll);
+      const m = metricMeta(state.metric);
+      const labels = rows.map((r) => r.period);
+      const values = rows.map((r) => {
+        const v = r[m.key];
+        return v == null ? null : Number(v);
+      });
+      const numeric = values.filter((v) => v != null && Number.isFinite(v));
+      const maxV = numeric.length ? Math.max(...numeric) : 0;
 
-      const fetch = data.fetch || {};
-      const pills = [];
-      pills.push(`<span class="pill ${fetch.running ? "ok" : ""}">${fetch.running ? "抓取中" : "空闲"}</span>`);
-      if (data.step_name) pills.push(`<span class="pill warn">${data.step_name}</span>`);
-      if (data.mqtt_host) pills.push(`<span class="pill">MQTT ${data.mqtt_host}</span>`);
-      else if (data.hass_url) pills.push(`<span class="pill">REST</span>`);
-      pills.push(`<span class="pill">定时 ${data.job_start_time || "—"}</span>`);
-      if (data.meter) pills.push(`<span class="pill">表号 ${data.meter}</span>`);
-      if (fetch.last_ok_at) pills.push(`<span class="pill ok">上次成功 ${fetch.last_ok_at}</span>`);
-      if (fetch.last_error) pills.push(`<span class="pill bad">${fetch.last_error}</span>`);
-      if (data.fetched_at) pills.push(`<span class="pill">缓存 ${data.fetched_at}</span>`);
-      $("statusLine").innerHTML = pills.join("");
+      renderChips();
+
+      const insights = reports.insights || {};
+      const momU = insights.latest_mom_usage_pct;
+      const momC = insights.latest_mom_charge_pct;
+      const filteredUsage = rows.reduce((a, r) => a + Number(r.usage || 0), 0);
+      const filteredCharge = rows.reduce((a, r) => a + Number(r.charge || 0), 0);
+      const avgU = rows.length ? filteredUsage / rows.length : 0;
+      const avgC = rows.length ? filteredCharge / rows.length : 0;
 
       $("kpi").innerHTML = [
-        ["账户余额", fmt(data.balance) + " 元", "", data.meter_type || ""],
-        ["最近气费", fmt(latest.charge) + " 元", "accent", latest.period ? `账期 ${latest.period}` : ""],
-        ["最近气量", fmt(latest.usage_m3, 1) + " m³", "", latest.pay_date ? `缴费 ${latest.pay_date}` : ""],
-        ["表读数", fmt(latest.curr_reading, 1), "", latest.copy_date ? `抄表 ${latest.copy_date}` : ""],
-        ["汇总气量", fmt(data.total_usage ?? data.window_usage, 1) + " m³", "", `共 ${(data.bills || []).length} 期`],
-        ["汇总气费", fmt(data.total_charge ?? data.window_charge) + " 元", "", "已拉取账单合计"],
+        ["账户余额", fmt(raw.balance) + " 元", "", raw.step_name || raw.meter_type || ""],
+        ["筛选气量", fmt(filteredUsage, 1) + " m³", "", `${rows.length} 期`],
+        ["筛选气费", fmt(filteredCharge) + " 元", "accent", `均 ${fmt(avgC)} 元/期`],
+        ["均气量", fmt(avgU, 1) + " m³", "", `全量均 ${fmt(insights.avg_usage, 1)}`],
+        ["均单价", insights.avg_unit_price != null ? fmt(insights.avg_unit_price, 3) : "—", "", "元 / m³"],
+        ["气量环比", momU == null ? "—" : `${momU > 0 ? "+" : ""}${fmt(momU, 1)}%`, momU == null ? "" : (momU >= 0 ? "up" : "down"), "最近一期"],
+        ["气费环比", momC == null ? "—" : `${momC > 0 ? "+" : ""}${fmt(momC, 1)}%`, momC == null ? "" : (momC >= 0 ? "up" : "down"), "最近一期"],
+        ["表读数", fmt((raw.latest || {}).curr_reading, 1), "", raw.meter || ""],
       ].map(([label, value, cls, hint]) => `
         <article class="kpi">
           <div class="label">${label}</div>
@@ -385,37 +523,110 @@
         </article>
       `).join("");
 
-      renderCharts(reports);
+      $("mainChartTitle").textContent = `账期${m.label}趋势`;
+      $("mainMeta").textContent = labels.length
+        ? `${labels.length} 点 · ${m.unit}${state.focusPeriod ? " · 高亮 " + state.focusPeriod : ""}`
+        : "暂无数据";
 
-      const bills = data.bills || [];
-      $("billMeta").textContent = bills.length ? `${bills.length} 条` : "暂无";
-      if (!bills.length) {
-        $("bills").innerHTML = `<div class="empty">暂无缴费记录，点「立即抓取」拉取</div>`;
+      destroyCharts();
+      if (typeof Chart === "undefined") return;
+
+      Chart.defaults.color = "#9b9b9b";
+      Chart.defaults.borderColor = "rgba(255,255,255,0.08)";
+      Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+
+      const chartValues = values.map((v) => (v == null ? 0 : v));
+      mainChart = makeBar(
+        $("mainChart"), labels, chartValues, m.color, m.digits,
+        maxV ? maxV * 1.18 : undefined
+      );
+
+      // 季节 / 年度：按当前筛选后的 rows 再聚合，保证筛选联动
+      const bySeason = {};
+      const byYear = {};
+      rows.forEach((r) => {
+        const s = bySeason[r.season] || { usage: 0, charge: 0, count: 0 };
+        s.usage += r.usage; s.charge += r.charge; s.count += 1;
+        bySeason[r.season] = s;
+        const y = byYear[r.year] || { usage: 0, charge: 0, count: 0 };
+        y.usage += r.usage; y.charge += r.charge; y.count += 1;
+        byYear[r.year] = y;
+      });
+      const seasonOrder = ["春季", "夏季", "秋季", "冬季", "未知"];
+      const sLabels = seasonOrder.filter((s) => bySeason[s]);
+      const sVals = sLabels.map((s) => state.metric === "charge" ? bySeason[s].charge : bySeason[s].usage);
+      const yLabels = Object.keys(byYear).sort();
+      const yVals = yLabels.map((y) => state.metric === "charge" ? byYear[y].charge : byYear[y].usage);
+      const aggDigits = state.metric === "charge" ? 2 : 1;
+      const aggColor = state.metric === "charge" ? "rgba(255,152,0,0.82)" : "rgba(3,169,244,0.82)";
+
+      $("seasonMeta").textContent = sLabels.length ? `${sLabels.length} 季 · ${state.metric === "charge" ? "元" : "m³"}` : "暂无";
+      $("yearMeta").textContent = yLabels.length ? yLabels.join(" / ") : "暂无";
+
+      seasonChart = makeBar($("seasonChart"), sLabels, sVals, "rgba(76,175,80,0.82)", aggDigits,
+        sVals.length ? Math.max(...sVals) * 1.18 : undefined);
+      yearChart = makeBar($("yearChart"), yLabels, yVals, aggColor, aggDigits,
+        yVals.length ? Math.max(...yVals) * 1.18 : undefined);
+
+      const unitLabels = labels;
+      const unitVals = rows.map((r) => r.unit_price);
+      $("unitMeta").textContent = unitVals.some((v) => v != null)
+        ? `筛选均价 ${fmt(unitVals.filter((v) => v != null).reduce((a, b) => a + b, 0) / unitVals.filter((v) => v != null).length, 3)} 元/m³`
+        : "暂无单价";
+      unitChart = makeLine($("unitChart"), unitLabels, unitVals, "#ab47bc", 3);
+
+      // 表
+      $("billMeta").textContent = rows.length ? `${rows.length} 条（已筛选）` : "暂无";
+      if (!rows.length) {
+        $("bills").innerHTML = `<div class="empty">当前筛选无数据，试试放宽范围</div>`;
         return;
       }
+      const desc = rows.slice().reverse();
       $("bills").innerHTML = `
         <table>
           <thead>
             <tr>
-              <th>账期</th><th>缴费日</th><th>气费</th><th>气量</th>
-              <th>上期</th><th>本期</th><th>抄表</th>
+              <th>账期</th><th>季节</th><th>气费</th><th>气量</th><th>单价</th>
+              <th>气量环比</th><th>缴费日</th><th>抄表</th>
             </tr>
           </thead>
           <tbody>
-            ${bills.map((b) => `
-              <tr>
-                <td>${b.period || ""}</td>
-                <td>${b.pay_date || ""}</td>
+            ${desc.map((b) => {
+              const mom = b.mom_usage_pct;
+              const momCls = mom == null ? "" : (mom >= 0 ? "delta-up" : "delta-down");
+              const momTxt = mom == null ? "—" : `${mom > 0 ? "+" : ""}${fmt(mom, 1)}%`;
+              return `
+              <tr class="${state.focusPeriod === b.period ? "hl" : ""}">
+                <td>${b.period}</td>
+                <td>${b.season}</td>
                 <td>${fmt(b.charge)}</td>
-                <td>${fmt(b.usage_m3, 1)}</td>
-                <td>${fmt(b.prev_reading, 1)}</td>
-                <td>${fmt(b.curr_reading, 1)}</td>
+                <td>${fmt(b.usage, 1)}</td>
+                <td>${b.unit_price == null ? "—" : fmt(b.unit_price, 3)}</td>
+                <td class="${momCls}">${momTxt}</td>
+                <td>${b.pay_date || ""}</td>
                 <td>${b.copy_date || ""}</td>
-              </tr>
-            `).join("")}
+              </tr>`;
+            }).join("")}
           </tbody>
         </table>
       `;
+    }
+
+    function renderShell(data) {
+      raw = data;
+      $("subtitle").textContent = [data.address, data.customer_id].filter(Boolean).join(" · ") || "暂无缓存";
+      const fetch = data.fetch || {};
+      const pills = [];
+      pills.push(`<span class="pill ${fetch.running ? "ok" : ""}">${fetch.running ? "抓取中" : "空闲"}</span>`);
+      if (data.step_name) pills.push(`<span class="pill warn">${data.step_name}</span>`);
+      if (data.mqtt_host) pills.push(`<span class="pill">MQTT ${data.mqtt_host}</span>`);
+      else if (data.hass_url) pills.push(`<span class="pill">REST</span>`);
+      pills.push(`<span class="pill">定时 ${data.job_start_time || "—"}</span>`);
+      if (fetch.last_ok_at) pills.push(`<span class="pill ok">上次成功 ${fetch.last_ok_at}</span>`);
+      if (fetch.last_error) pills.push(`<span class="pill bad">${fetch.last_error}</span>`);
+      if (data.fetched_at) pills.push(`<span class="pill">缓存 ${data.fetched_at}</span>`);
+      $("statusLine").innerHTML = pills.join("");
+      renderAll();
     }
 
     async function load() {
@@ -424,10 +635,10 @@
         const res = await fetch(api("api/status"), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        render(data);
+        renderShell(data);
         $("btnFetch").disabled = !!(data.fetch && data.fetch.running);
       } catch (e) {
-        $("err").textContent = "加载失败：" + e + "。请确认加载项已更新到最新版。";
+        $("err").textContent = "加载失败：" + e;
       }
     }
 

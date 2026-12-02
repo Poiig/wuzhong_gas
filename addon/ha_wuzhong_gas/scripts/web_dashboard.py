@@ -68,34 +68,161 @@ def _load_snapshot() -> Optional[dict]:
     return first if isinstance(first, dict) else None
 
 
+def _season_of(period: str) -> str:
+    """账期 YYYYMM → 季节标签（供仪表盘筛选）。"""
+    if len(period) < 6:
+        return "未知"
+    try:
+        month = int(period[4:6])
+    except ValueError:
+        return "未知"
+    if month in (12, 1, 2):
+        return "冬季"
+    if month in (3, 4, 5):
+        return "春季"
+    if month in (6, 7, 8):
+        return "夏季"
+    if month in (9, 10, 11):
+        return "秋季"
+    return "未知"
+
+
 def _build_reports(bills: list) -> dict:
-    """从账单生成报表序列：按账期升序，供柱状/折线趋势图。"""
+    """从账单生成多维报表：趋势、单价、环比、季节、年份与洞察标签。"""
     rows = [b for b in (bills or []) if isinstance(b, dict) and b.get("period")]
     rows = sorted(rows, key=lambda b: str(b.get("period") or ""))
-    labels = [str(b.get("period") or "") for b in rows]
-    usage = [float(b.get("usage_m3") or 0) for b in rows]
-    charge = [float(b.get("charge") or 0) for b in rows]
-    reading = [float(b.get("curr_reading") or 0) for b in rows]
+
+    labels: list[str] = []
+    usage: list[float] = []
+    charge: list[float] = []
+    reading: list[float] = []
+    unit_price: list[float | None] = []
+    seasons: list[str] = []
+    years_each: list[str] = []
+    mom_usage: list[float | None] = []
+    mom_charge: list[float | None] = []
+    series: list[dict] = []
+
+    for i, b in enumerate(rows):
+        period = str(b.get("period") or "")
+        u = float(b.get("usage_m3") or 0)
+        c = float(b.get("charge") or 0)
+        r = float(b.get("curr_reading") or 0)
+        price = round(c / u, 3) if u > 0 else None
+        year = period[:4] if len(period) >= 4 else "未知"
+        season = _season_of(period)
+
+        du = None
+        dc = None
+        if i > 0 and usage[i - 1] > 0:
+            du = round((u - usage[i - 1]) / usage[i - 1] * 100, 1)
+        if i > 0 and charge[i - 1] > 0:
+            dc = round((c - charge[i - 1]) / charge[i - 1] * 100, 1)
+
+        labels.append(period)
+        usage.append(u)
+        charge.append(c)
+        reading.append(r)
+        unit_price.append(price)
+        seasons.append(season)
+        years_each.append(year)
+        mom_usage.append(du)
+        mom_charge.append(dc)
+        series.append(
+            {
+                "period": period,
+                "year": year,
+                "season": season,
+                "usage": u,
+                "charge": c,
+                "reading": r,
+                "unit_price": price,
+                "mom_usage_pct": du,
+                "mom_charge_pct": dc,
+                "pay_date": b.get("pay_date") or "",
+                "copy_date": b.get("copy_date") or "",
+            }
+        )
 
     by_year: dict[str, dict[str, float]] = {}
-    for b in rows:
-        period = str(b.get("period") or "")
-        year = period[:4] if len(period) >= 4 else "未知"
-        bucket = by_year.setdefault(year, {"usage": 0.0, "charge": 0.0, "count": 0})
-        bucket["usage"] += float(b.get("usage_m3") or 0)
-        bucket["charge"] += float(b.get("charge") or 0)
-        bucket["count"] += 1
+    by_season: dict[str, dict[str, float]] = {}
+    for item in series:
+        yb = by_year.setdefault(item["year"], {"usage": 0.0, "charge": 0.0, "count": 0})
+        yb["usage"] += item["usage"]
+        yb["charge"] += item["charge"]
+        yb["count"] += 1
+        sb = by_season.setdefault(item["season"], {"usage": 0.0, "charge": 0.0, "count": 0})
+        sb["usage"] += item["usage"]
+        sb["charge"] += item["charge"]
+        sb["count"] += 1
 
     years = sorted(by_year.keys())
+    season_order = ["春季", "夏季", "秋季", "冬季", "未知"]
+    season_labels = [s for s in season_order if s in by_season]
+
+    n = len(usage)
+    avg_usage = round(sum(usage) / n, 1) if n else 0.0
+    avg_charge = round(sum(charge) / n, 2) if n else 0.0
+    priced = [p for p in unit_price if p is not None]
+    avg_unit = round(sum(priced) / len(priced), 3) if priced else None
+
+    max_u_i = usage.index(max(usage)) if usage else -1
+    min_u_i = usage.index(min(usage)) if usage else -1
+    max_c_i = charge.index(max(charge)) if charge else -1
+    min_c_i = charge.index(min(charge)) if charge else -1
+
+    tags: list[dict] = []
+    if max_u_i >= 0:
+        tags.append({"kind": "peak_usage", "label": f"气量最高 {labels[max_u_i]}", "period": labels[max_u_i], "value": usage[max_u_i]})
+    if min_u_i >= 0 and min_u_i != max_u_i:
+        tags.append({"kind": "low_usage", "label": f"气量最低 {labels[min_u_i]}", "period": labels[min_u_i], "value": usage[min_u_i]})
+    if max_c_i >= 0:
+        tags.append({"kind": "peak_charge", "label": f"气费最高 {labels[max_c_i]}", "period": labels[max_c_i], "value": charge[max_c_i]})
+    if priced:
+        max_p = max(priced)
+        max_p_i = unit_price.index(max_p)
+        tags.append({"kind": "peak_unit", "label": f"单价最高 {labels[max_p_i]}", "period": labels[max_p_i], "value": max_p})
+    if mom_usage and mom_usage[-1] is not None:
+        last = mom_usage[-1]
+        kind = "mom_up" if last >= 0 else "mom_down"
+        tags.append({"kind": kind, "label": f"最近环比 {last:+.1f}%", "period": labels[-1], "value": last})
+
+    insights = {
+        "count": n,
+        "avg_usage": avg_usage,
+        "avg_charge": avg_charge,
+        "avg_unit_price": avg_unit,
+        "total_usage": round(sum(usage), 1),
+        "total_charge": round(sum(charge), 2),
+        "max_usage_period": labels[max_u_i] if max_u_i >= 0 else "",
+        "min_usage_period": labels[min_u_i] if min_u_i >= 0 else "",
+        "max_charge_period": labels[max_c_i] if max_c_i >= 0 else "",
+        "min_charge_period": labels[min_c_i] if min_c_i >= 0 else "",
+        "latest_mom_usage_pct": mom_usage[-1] if mom_usage else None,
+        "latest_mom_charge_pct": mom_charge[-1] if mom_charge else None,
+    }
+
     return {
         "labels": labels,
         "usage": usage,
         "charge": charge,
         "reading": reading,
+        "unit_price": unit_price,
+        "seasons": seasons,
+        "years_each": years_each,
+        "mom_usage_pct": mom_usage,
+        "mom_charge_pct": mom_charge,
+        "series": series,
         "years": years,
         "year_usage": [round(by_year[y]["usage"], 1) for y in years],
         "year_charge": [round(by_year[y]["charge"], 2) for y in years],
         "year_count": [int(by_year[y]["count"]) for y in years],
+        "season_labels": season_labels,
+        "season_usage": [round(by_season[s]["usage"], 1) for s in season_labels],
+        "season_charge": [round(by_season[s]["charge"], 2) for s in season_labels],
+        "season_count": [int(by_season[s]["count"]) for s in season_labels],
+        "insights": insights,
+        "tags": tags,
     }
 
 
