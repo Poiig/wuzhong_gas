@@ -98,6 +98,16 @@ class GasSnapshot:
     def window_charge(self) -> float:
         return self.total_charge
 
+    def year_averages(self, year: int | None = None) -> tuple[Optional[float], Optional[float], int, str]:
+        """今年已出账期的月均气量/气费。"""
+        y = str(year or datetime.now().year)
+        rows = [b for b in self.bills if str(b.period or "")[:4] == y]
+        if not rows:
+            return None, None, 0, y
+        avg_u = round(sum(b.usage_m3 for b in rows) / len(rows), 1)
+        avg_c = round(sum(b.charge for b in rows) / len(rows), 2)
+        return avg_u, avg_c, len(rows), y
+
     def step_stage(self) -> int:
         return _step_stage(self.step_name)
 
@@ -110,6 +120,7 @@ class GasSnapshot:
         return (self.customer_guid or "0000")[-4:]
 
     def to_dict(self) -> dict:
+        avg_u, avg_c, avg_n, avg_y = self.year_averages()
         return {
             **asdict(self),
             "total_usage": self.total_usage,
@@ -118,6 +129,10 @@ class GasSnapshot:
             "window_charge": self.total_charge,
             "step_stage": self.step_stage(),
             "entity_key": self.entity_key(),
+            "year_avg_usage": avg_u,
+            "year_avg_charge": avg_c,
+            "year_avg_count": avg_n,
+            "year_avg_year": avg_y,
         }
 
 

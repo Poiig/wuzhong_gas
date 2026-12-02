@@ -859,11 +859,18 @@
       const iconCoin = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 10h4.5a1.5 1.5 0 0 1 0 3H9"/></svg>`;
       const iconTrend = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16 5-5 4 4 7-8"/></svg>`;
 
+      const yAvgU = insights.year_avg_usage;
+      const yAvgC = insights.year_avg_charge;
+      const yHint = insights.year_avg_count
+        ? `${insights.year_avg_year || ""} · ${insights.year_avg_count} 期`
+        : "今年暂无账期";
+
       $("kpi").innerHTML = [
         ["账户余额", fmt(raw.balance) + " 元", "", raw.step_name || raw.meter_type || "", iconWallet],
         ["气量合计", fmt(filteredUsage, 1) + " m³", "", `${rows.length} 期`, iconFlame],
         ["气费合计", fmt(filteredCharge) + " 元", "accent", `均 ${fmt(avgC)} 元/期`, iconCoin],
-        ["均气量", fmt(avgU, 1) + " m³", "", `全量均 ${fmt(insights.avg_usage, 1)}`, iconFlame],
+        ["今年月均气量", yAvgU == null ? "—" : fmt(yAvgU, 1) + " m³", "", yHint, iconFlame],
+        ["今年月均气费", yAvgC == null ? "—" : fmt(yAvgC) + " 元", "", yHint, iconCoin],
         ["均单价", insights.avg_unit_price != null ? fmt(insights.avg_unit_price, 3) : "—", "", "元 / m³", iconCoin],
         ["气量环比", momU == null ? "—" : `${momU > 0 ? "+" : ""}${fmt(momU, 1)}%`, momU == null ? "" : (momU >= 0 ? "up" : "down"), "最近一期", iconTrend],
         ["气费环比", momC == null ? "—" : `${momC > 0 ? "+" : ""}${fmt(momC, 1)}%`, momC == null ? "" : (momC >= 0 ? "up" : "down"), "最近一期", iconTrend],

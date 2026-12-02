@@ -2,6 +2,12 @@
 
 版本策略见 [AGENTS.md](AGENTS.md)：只有破坏性大改才升 MAJOR；功能升 MINOR；修复升 PATCH。
 
+## [1.5.0] — 2026-12-02
+
+### Added
+
+- 今年月均气量/气费传感器（`sensor.year_avg_gas_*`），按今年已出账期平均；仪表盘 KPI 同步展示
+
 ## [1.4.3] — 2026-12-02
 
 ### Changed

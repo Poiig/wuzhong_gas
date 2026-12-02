@@ -194,6 +194,14 @@ def _build_reports(bills: list) -> dict:
         kind = "mom_up" if last >= 0 else "mom_down"
         tags.append({"kind": kind, "label": f"最近环比 {last:+.1f}%", "period": labels[-1], "value": last})
 
+    from datetime import datetime
+
+    cy = str(datetime.now().year)
+    y_row = by_year.get(cy) or {}
+    y_count = int(y_row.get("count") or 0)
+    year_avg_usage = round(y_row["usage"] / y_count, 1) if y_count else None
+    year_avg_charge = round(y_row["charge"] / y_count, 2) if y_count else None
+
     insights = {
         "count": n,
         "avg_usage": avg_usage,
@@ -201,6 +209,10 @@ def _build_reports(bills: list) -> dict:
         "avg_unit_price": avg_unit,
         "total_usage": round(sum(usage), 1),
         "total_charge": round(sum(charge), 2),
+        "year_avg_usage": year_avg_usage,
+        "year_avg_charge": year_avg_charge,
+        "year_avg_count": y_count,
+        "year_avg_year": cy,
         "max_usage_period": labels[max_u_i] if max_u_i >= 0 else "",
         "min_usage_period": labels[min_u_i] if min_u_i >= 0 else "",
         "max_charge_period": labels[max_c_i] if max_c_i >= 0 else "",

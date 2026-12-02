@@ -10,6 +10,8 @@ LAST_USAGE_SENSOR_NAME = "sensor.last_gas_usage"
 LAST_CHARGE_SENSOR_NAME = "sensor.last_gas_charge"
 TOTAL_USAGE_SENSOR_NAME = "sensor.total_gas_usage"
 TOTAL_CHARGE_SENSOR_NAME = "sensor.total_gas_charge"
+YEAR_AVG_USAGE_SENSOR_NAME = "sensor.year_avg_gas_usage"
+YEAR_AVG_CHARGE_SENSOR_NAME = "sensor.year_avg_gas_charge"
 METER_READING_SENSOR_NAME = "sensor.gas_meter_reading"
 STEP_STAGE_SENSOR_NAME = "sensor.gas_step_stage"
 
@@ -22,6 +24,8 @@ SENSOR_LABELS = {
     LAST_CHARGE_SENSOR_NAME: "最近账期气费",
     TOTAL_USAGE_SENSOR_NAME: "汇总气量",
     TOTAL_CHARGE_SENSOR_NAME: "汇总气费",
+    YEAR_AVG_USAGE_SENSOR_NAME: "今年月均气量",
+    YEAR_AVG_CHARGE_SENSOR_NAME: "今年月均气费",
     METER_READING_SENSOR_NAME: "燃气表读数",
     STEP_STAGE_SENSOR_NAME: "当前阶梯阶段",
 }

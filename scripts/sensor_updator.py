@@ -135,6 +135,34 @@ class SensorUpdator:
                 "icon": "mdi:chart-bar",
             },
         )
+        avg_u, avg_c, avg_n, avg_y = snap.year_averages()
+        if avg_u is not None:
+            year_extra = {
+                "year": avg_y,
+                "period_count": avg_n,
+                "note": f"{avg_y} 年已出账期平均值",
+            }
+            self._set_state(
+                YEAR_AVG_USAGE_SENSOR_NAME + postfix,
+                avg_u,
+                {
+                    **attrs_for(YEAR_AVG_USAGE_SENSOR_NAME),
+                    **year_extra,
+                    "unit_of_measurement": USAGE_UNIT,
+                    "icon": "mdi:chart-timeline-variant",
+                },
+            )
+            self._set_state(
+                YEAR_AVG_CHARGE_SENSOR_NAME + postfix,
+                avg_c,
+                {
+                    **attrs_for(YEAR_AVG_CHARGE_SENSOR_NAME),
+                    **year_extra,
+                    "unit_of_measurement": BALANCE_UNIT,
+                    "device_class": "monetary",
+                    "icon": "mdi:chart-timeline-variant",
+                },
+            )
         if snap.step_name:
             self._set_state(
                 STEP_STAGE_SENSOR_NAME + postfix,
