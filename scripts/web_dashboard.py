@@ -101,6 +101,7 @@ def _build_reports(bills: list) -> dict:
     years_each: list[str] = []
     mom_usage: list[float | None] = []
     mom_charge: list[float | None] = []
+    mom_unit: list[float | None] = []
     series: list[dict] = []
 
     for i, b in enumerate(rows):
@@ -114,10 +115,14 @@ def _build_reports(bills: list) -> dict:
 
         du = None
         dc = None
+        dp = None
         if i > 0 and usage[i - 1] > 0:
             du = round((u - usage[i - 1]) / usage[i - 1] * 100, 1)
         if i > 0 and charge[i - 1] > 0:
             dc = round((c - charge[i - 1]) / charge[i - 1] * 100, 1)
+        prev_price = unit_price[i - 1] if i > 0 else None
+        if price is not None and prev_price:
+            dp = round((price - prev_price) / prev_price * 100, 1)
 
         labels.append(period)
         usage.append(u)
@@ -128,6 +133,7 @@ def _build_reports(bills: list) -> dict:
         years_each.append(year)
         mom_usage.append(du)
         mom_charge.append(dc)
+        mom_unit.append(dp)
         series.append(
             {
                 "period": period,
@@ -139,6 +145,7 @@ def _build_reports(bills: list) -> dict:
                 "unit_price": price,
                 "mom_usage_pct": du,
                 "mom_charge_pct": dc,
+                "mom_unit_pct": dp,
                 "pay_date": b.get("pay_date") or "",
                 "copy_date": b.get("copy_date") or "",
             }
@@ -212,8 +219,10 @@ def _build_reports(bills: list) -> dict:
         "years_each": years_each,
         "mom_usage_pct": mom_usage,
         "mom_charge_pct": mom_charge,
+        "mom_unit_pct": mom_unit,
         "series": series,
         "years": years,
+
         "year_usage": [round(by_year[y]["usage"], 1) for y in years],
         "year_charge": [round(by_year[y]["charge"], 2) for y in years],
         "year_count": [int(by_year[y]["count"]) for y in years],

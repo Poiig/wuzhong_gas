@@ -12,8 +12,8 @@
     :root {
       --bg: #111111;
       --card: #1c1c1c;
-      --muted-bg: #2b2b2b;
-      --border: #3b3b3b;
+      --muted-bg: #2a2a2a;
+      --border: #2f2f2f;
       --text: #e1e1e1;
       --muted: #9b9b9b;
       --primary: #03a9f4;
@@ -21,172 +21,176 @@
       --ok: #4caf50;
       --danger: #f44336;
       --violet: #ab47bc;
-      --radius: 10px;
-      --shell-max: 1180px;
-      --gutter: clamp(20px, 4vw, 48px);
+      --radius: 6px;
+      /* 内容铺满，仅留小边距 */
+      --gutter: 12px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --overlay: rgba(0, 0, 0, 0.62);
+      --overlay: rgba(0, 0, 0, 0.55);
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
     body {
       margin: 0;
       font-family: var(--font);
+      font-size: 13px;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.4;
     }
     button, .chip {
       font: inherit;
       border: 0;
       cursor: pointer;
-      transition: background 120ms ease, color 120ms ease, opacity 120ms ease, border-color 120ms ease;
+      transition: background 150ms ease, color 150ms ease, opacity 150ms ease, border-color 150ms ease;
     }
     button:focus-visible, .chip:focus-visible, .icon-btn:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
+      outline: 1px solid var(--primary);
+      outline-offset: 1px;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    /* 精致工具栏按钮：矮、轻、字重适中 */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      border-radius: 8px;
-      padding: 10px 14px;
-      min-height: 40px;
-      font-weight: 600;
+      gap: 5px;
+      border-radius: 5px;
+      padding: 4px 10px;
+      min-height: 28px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
     }
-    .btn svg { width: 18px; height: 18px; flex: none; }
+    .btn svg { width: 13px; height: 13px; flex: none; stroke-width: 1.75; }
     .btn-primary { background: var(--primary); color: #041018; }
     .btn-primary:hover:not(:disabled) { background: #29b6f6; }
     .btn-secondary { background: var(--muted-bg); color: var(--text); }
-    .btn-secondary:hover:not(:disabled) { background: #3a3a3a; }
+    .btn-secondary:hover:not(:disabled) { background: #353535; }
     .btn-ghost {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
     }
-    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: #555; }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: #4a4a4a; }
     .btn-filter.has-active {
-      border-color: var(--primary);
+      border-color: rgba(3, 169, 244, 0.55);
       color: #81d4fa;
-      background: rgba(3, 169, 244, 0.12);
+      background: rgba(3, 169, 244, 0.08);
     }
     .btn-filter .badge {
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 4px;
       border-radius: 999px;
       background: var(--primary);
       color: #041018;
-      font-size: 0.7rem;
-      font-weight: 700;
-      line-height: 18px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 14px;
       text-align: center;
     }
 
     .shell {
-      width: min(100%, var(--shell-max));
-      margin: 0 auto;
-      padding: 20px var(--gutter) 48px;
+      width: 100%;
+      margin: 0;
+      padding: 10px var(--gutter) 24px;
     }
 
     header.app-header {
       display: flex;
-      gap: 14px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      margin-bottom: 16px;
-      padding: 14px 16px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--card);
     }
-    .brand { display: flex; gap: 12px; align-items: center; min-width: 0; }
+    .brand { display: flex; gap: 8px; align-items: center; min-width: 0; }
     .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
       flex: none;
-      background: linear-gradient(160deg, #29b6f6 0%, #0288d1 70%);
+      background: var(--primary);
       display: grid;
       place-items: center;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
     }
-    .brand-mark svg { width: 22px; height: 22px; color: #041018; }
-    .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 650; letter-spacing: 0.01em; }
+    .brand-mark svg { width: 15px; height: 15px; color: #041018; }
+    .brand h1 { margin: 0; font-size: 14px; font-weight: 600; }
     .brand .sub {
-      margin-top: 2px;
+      margin-top: 1px;
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 11px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: min(58vw, 520px);
+      max-width: min(58vw, 480px);
     }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .status-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: 0 0 12px;
+      gap: 5px;
+      margin: 0 0 8px;
     }
     .pill, .tag {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
+      gap: 4px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 11px;
       white-space: nowrap;
       max-width: 100%;
     }
     .pill { background: var(--muted-bg); color: var(--muted); }
-    .pill.ok { background: rgba(76,175,80,.18); color: #81c784; }
-    .pill.warn { background: rgba(255,152,0,.18); color: #ffb74d; }
-    .pill.bad { background: rgba(244,67,54,.18); color: #e57373; }
-    .pill svg, .tag svg { width: 12px; height: 12px; flex: none; }
+    .pill.ok { background: rgba(76,175,80,.16); color: #81c784; }
+    .pill.warn { background: rgba(255,152,0,.16); color: #ffb74d; }
+    .pill.bad { background: rgba(244,67,54,.16); color: #e57373; }
+    .pill svg, .tag svg { width: 11px; height: 11px; flex: none; }
 
     .active-filters {
       display: none;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin: 0 0 12px;
-      padding: 8px 12px;
+      gap: 6px;
+      margin: 0 0 8px;
+      padding: 5px 8px;
       border: 1px dashed var(--border);
       border-radius: var(--radius);
-      background: rgba(255,255,255,.02);
+      background: rgba(255,255,255,.015);
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 11px;
     }
     .active-filters.show { display: flex; }
-    .active-filters strong { color: var(--text); font-weight: 600; }
+    .active-filters strong { color: var(--text); font-weight: 550; }
     .active-filters .clear-inline {
       margin-left: auto;
       color: #81d4fa;
       background: transparent;
-      padding: 4px 8px;
-      min-height: 28px;
-      border-radius: 6px;
+      padding: 2px 6px;
+      min-height: 22px;
+      border-radius: 4px;
+      font-size: 11px;
     }
-    .active-filters .clear-inline:hover { background: rgba(3,169,244,.12); }
+    .active-filters .clear-inline:hover { background: rgba(3,169,244,.1); }
 
     .insight-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: 0 0 14px;
+      gap: 5px;
+      margin: 0 0 10px;
       align-items: center;
     }
     .insight-row .group-label {
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 11px;
       margin-right: 2px;
     }
     .tag {
@@ -195,110 +199,116 @@
       border: 1px solid transparent;
       cursor: pointer;
     }
-    .tag.peak_usage, .tag.peak_charge, .tag.peak_unit { background: rgba(255,152,0,.16); color: #ffb74d; }
-    .tag.low_usage { background: rgba(3,169,244,.14); color: #81d4fa; }
-    .tag.mom_up { background: rgba(244,67,54,.14); color: #e57373; }
-    .tag.mom_down { background: rgba(76,175,80,.14); color: #81c784; }
+    .tag.peak_usage, .tag.peak_charge, .tag.peak_unit { background: rgba(255,152,0,.14); color: #ffb74d; }
+    .tag.low_usage { background: rgba(3,169,244,.12); color: #81d4fa; }
+    .tag.mom_up { background: rgba(244,67,54,.12); color: #e57373; }
+    .tag.mom_down { background: rgba(76,175,80,.12); color: #81c784; }
     .tag[aria-pressed="true"] { border-color: var(--primary); }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .kpi {
       border: 1px solid var(--border);
       background: var(--card);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 8px 10px;
     }
     .kpi .label {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 11px;
     }
-    .kpi .label svg { width: 14px; height: 14px; opacity: 0.85; }
+    .kpi .label svg { width: 12px; height: 12px; opacity: 0.8; }
     .kpi .value {
-      margin-top: 4px;
-      font-size: 1.2rem;
-      font-weight: 650;
+      margin-top: 2px;
+      font-size: 16px;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
     .kpi .value.accent { color: var(--warn); }
     .kpi .value.up { color: #e57373; }
     .kpi .value.down { color: #81c784; }
-    .kpi .hint { margin-top: 3px; color: var(--muted); font-size: 0.7rem; }
+    .kpi .hint { margin-top: 2px; color: var(--muted); font-size: 10px; }
 
     .section {
       border: 1px solid var(--border);
       background: var(--card);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 10px 12px 12px;
+      margin-bottom: 10px;
     }
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     .section-head h2 {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
-    .section-head h2 svg { width: 16px; height: 16px; color: var(--primary); }
-    .section-head .meta { color: var(--muted); font-size: 0.76rem; }
+    .section-head h2 svg { width: 13px; height: 13px; color: var(--primary); }
+    .section-head .meta { color: var(--muted); font-size: 11px; }
 
     .chart-wrap {
       position: relative;
       width: 100%;
-      height: min(42vh, 400px);
-      min-height: 280px;
+      height: min(38vh, 340px);
+      min-height: 240px;
     }
-    .chart-wrap.mid { height: min(32vh, 300px); min-height: 230px; }
+    .chart-wrap.mid { height: min(28vh, 250px); min-height: 200px; }
 
     .split {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
     @media (max-width: 900px) {
       .split { grid-template-columns: 1fr; }
-      .shell { padding-left: 16px; padding-right: 16px; }
+      .shell { --gutter: 10px; }
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.74rem; font-weight: 600; }
-    tbody tr:hover td { background: rgba(255,255,255,.03); }
-    tbody tr.hl td { background: rgba(3,169,244,.08); }
+    th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; font-weight: 550; }
+    tbody tr:hover td { background: rgba(255,255,255,.025); }
+    tbody tr.hl td { background: rgba(3,169,244,.07); }
     .delta-up { color: #e57373; }
     .delta-down { color: #81c784; }
+    .cell-main { font-variant-numeric: tabular-nums; }
+    .delta {
+      margin-left: 4px;
+      font-size: 10px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
     .empty, .err {
       color: var(--muted);
       text-align: center;
-      padding: 24px 8px;
-      font-size: 0.9rem;
+      padding: 18px 8px;
+      font-size: 12px;
     }
-    .err { color: #e57373; text-align: left; padding: 8px 0 0; }
+    .err { color: #e57373; text-align: left; padding: 6px 0 0; }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-    /* 筛选弹窗 */
     .modal[hidden] { display: none !important; }
     .modal {
       position: fixed;
@@ -306,7 +316,7 @@
       z-index: 40;
       display: grid;
       place-items: center;
-      padding: 16px;
+      padding: 12px;
     }
     .modal-backdrop {
       position: absolute;
@@ -316,74 +326,75 @@
     .modal-panel {
       position: relative;
       z-index: 1;
-      width: min(100%, 440px);
-      max-height: min(86vh, 640px);
+      width: min(100%, 380px);
+      max-height: min(84vh, 560px);
       overflow: auto;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 8px;
       background: var(--card);
-      box-shadow: 0 16px 48px rgba(0,0,0,.45);
-      padding: 16px 16px 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.4);
+      padding: 12px;
     }
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .modal-head h3 {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 650;
+      font-size: 13px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
-    .modal-head h3 svg { width: 18px; height: 18px; color: var(--primary); }
+    .modal-head h3 svg { width: 14px; height: 14px; color: var(--primary); }
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
       background: var(--muted-bg);
       color: var(--text);
       display: grid;
       place-items: center;
     }
-    .icon-btn:hover { background: #3a3a3a; }
-    .icon-btn svg { width: 18px; height: 18px; }
+    .icon-btn:hover { background: #353535; }
+    .icon-btn svg { width: 14px; height: 14px; }
 
-    .filter-block { margin-bottom: 14px; }
+    .filter-block { margin-bottom: 10px; }
     .filter-block .title {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 550;
     }
-    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
-      min-height: 34px;
+      padding: 3px 9px;
+      min-height: 26px;
+      font-size: 12px;
     }
-    .chip:hover { border-color: #555; color: var(--text); }
+    .chip:hover { border-color: #4a4a4a; color: var(--text); }
     .chip.active {
-      background: rgba(3,169,244,.16);
-      border-color: var(--primary);
+      background: rgba(3,169,244,.12);
+      border-color: rgba(3,169,244,.55);
       color: #81d4fa;
-      font-weight: 600;
+      font-weight: 550;
     }
     .modal-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       justify-content: flex-end;
       flex-wrap: wrap;
-      padding-top: 4px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     body.modal-open { overflow: hidden; }
@@ -508,19 +519,15 @@
         </button>
       </div>
       <div class="filter-block">
-        <div class="title">范围</div>
-        <div class="chip-list" id="rangeFilters" role="group" aria-label="账期范围"></div>
-      </div>
-      <div class="filter-block">
         <div class="title">年份</div>
         <div class="chip-list" id="yearFilters" role="group" aria-label="年份"></div>
       </div>
       <div class="filter-block">
-        <div class="title">季节</div>
-        <div class="chip-list" id="seasonFilters" role="group" aria-label="季节"></div>
+        <div class="title">范围</div>
+        <div class="chip-list" id="rangeFilters" role="group" aria-label="账期范围"></div>
       </div>
       <div class="filter-block">
-        <div class="title">指标</div>
+        <div class="title">主图指标</div>
         <div class="chip-list" id="metricFilters" role="group" aria-label="指标"></div>
       </div>
       <div class="modal-actions">
@@ -543,7 +550,7 @@
       Chart.register(ChartDataLabels);
     }
 
-    const DEFAULT_FILTER = { range: "all", year: "all", season: "all", metric: "usage" };
+    const DEFAULT_FILTER = { range: "all", year: "all", metric: "usage" };
     let raw = null;
     let mainChart, seasonChart, yearChart, unitChart;
     const state = { ...DEFAULT_FILTER, focusPeriod: "" };
@@ -566,17 +573,15 @@
       let n = 0;
       if (state.range !== "all") n += 1;
       if (state.year !== "all") n += 1;
-      if (state.season !== "all") n += 1;
       if (state.metric !== "usage") n += 1;
       return n;
     }
 
     function filterSummaryText() {
       const parts = [];
+      if (state.year !== "all") parts.push(state.year + "年");
       if (state.range === "last12") parts.push("近12期");
       if (state.range === "last6") parts.push("近6期");
-      if (state.year !== "all") parts.push(state.year + "年");
-      if (state.season !== "all") parts.push(state.season);
       if (state.metric !== "usage") parts.push(metricMeta(state.metric).label);
       return parts.join(" · ");
     }
@@ -584,7 +589,6 @@
     function filterSeries(series) {
       let rows = series.slice();
       if (state.year !== "all") rows = rows.filter((r) => r.year === state.year);
-      if (state.season !== "all") rows = rows.filter((r) => r.season === state.season);
       if (state.range === "last6") rows = rows.slice(-6);
       if (state.range === "last12") rows = rows.slice(-12);
       return rows;
@@ -607,8 +611,8 @@
           if (!Number.isFinite(n)) return "";
           return Number.isInteger(n) && digits <= 1 ? String(n) : n.toFixed(digits);
         },
-        color: "#e1e1e1",
-        font: { size: 11, weight: "600" },
+        color: "#cfcfcf",
+        font: { size: 10, weight: "500" },
         anchor: "end",
         align: "top",
         offset: 2,
@@ -706,8 +710,8 @@
                 return v != null && Number(v) > 0;
               },
               formatter: (v) => fmt(v, digits),
-              color: "#e1e1e1",
-              font: { size: 10, weight: "600" },
+              color: "#cfcfcf",
+              font: { size: 9, weight: "500" },
               align: "top",
               anchor: "end",
               offset: 2,
@@ -737,14 +741,12 @@
       if (!raw) return;
       const reports = raw.reports || {};
       const years = reports.years || [];
-      const seasons = reports.season_labels || [];
+      const yearsDesc = years.slice().sort((a, b) => String(b).localeCompare(String(a)));
+      renderChipGroup($("yearFilters"), "year",
+        [["all", "全部"], ...yearsDesc.map((y) => [y, y])], draft);
       renderChipGroup($("rangeFilters"), "range", [
         ["all", "全部账期"], ["last12", "近12期"], ["last6", "近6期"],
       ], draft);
-      renderChipGroup($("yearFilters"), "year",
-        [["all", "全部年份"], ...years.map((y) => [y, y])], draft);
-      renderChipGroup($("seasonFilters"), "season",
-        [["all", "全部季节"], ...seasons.map((s) => [s, s])], draft);
       renderChipGroup($("metricFilters"), "metric", [
         ["usage", "气量"], ["charge", "气费"], ["unit", "单价"],
       ], draft);
@@ -779,7 +781,7 @@
 
     function openFilterModal() {
       Object.assign(draft, {
-        range: state.range, year: state.year, season: state.season, metric: state.metric,
+        range: state.range, year: state.year, metric: state.metric,
       });
       renderFilterModalChips();
       filterOpener = document.activeElement;
@@ -796,7 +798,7 @@
 
     function applyFilters() {
       Object.assign(state, {
-        range: draft.range, year: draft.year, season: draft.season, metric: draft.metric,
+        range: draft.range, year: draft.year, metric: draft.metric,
       });
       state.focusPeriod = "";
       closeFilterModal();
@@ -859,8 +861,8 @@
 
       $("kpi").innerHTML = [
         ["账户余额", fmt(raw.balance) + " 元", "", raw.step_name || raw.meter_type || "", iconWallet],
-        ["筛选气量", fmt(filteredUsage, 1) + " m³", "", `${rows.length} 期`, iconFlame],
-        ["筛选气费", fmt(filteredCharge) + " 元", "accent", `均 ${fmt(avgC)} 元/期`, iconCoin],
+        ["气量合计", fmt(filteredUsage, 1) + " m³", "", `${rows.length} 期`, iconFlame],
+        ["气费合计", fmt(filteredCharge) + " 元", "accent", `均 ${fmt(avgC)} 元/期`, iconCoin],
         ["均气量", fmt(avgU, 1) + " m³", "", `全量均 ${fmt(insights.avg_usage, 1)}`, iconFlame],
         ["均单价", insights.avg_unit_price != null ? fmt(insights.avg_unit_price, 3) : "—", "", "元 / m³", iconCoin],
         ["气量环比", momU == null ? "—" : `${momU > 0 ? "+" : ""}${fmt(momU, 1)}%`, momU == null ? "" : (momU >= 0 ? "up" : "down"), "最近一期", iconTrend],
@@ -921,45 +923,49 @@
       const unitVals = rows.map((r) => r.unit_price);
       const priced = unitVals.filter((v) => v != null);
       $("unitMeta").textContent = priced.length
-        ? `筛选均价 ${fmt(priced.reduce((a, b) => a + b, 0) / priced.length, 3)} 元/m³`
+        ? `均价 ${fmt(priced.reduce((a, b) => a + b, 0) / priced.length, 3)} 元/m³`
         : "暂无单价";
       unitChart = makeLine($("unitChart"), labels, unitVals, 3);
 
-      $("billMeta").textContent = rows.length ? `${rows.length} 条（已筛选）` : "暂无";
+      $("billMeta").textContent = rows.length ? `${rows.length} 条 · 环比对比上一账期` : "暂无";
       if (!rows.length) {
-        $("bills").innerHTML = `<div class="empty">当前筛选无数据，点「筛选」放宽条件</div>`;
+        $("bills").innerHTML = `<div class="empty">当前条件无数据，请放宽筛选</div>`;
         return;
       }
       const desc = rows.slice().reverse();
+      const deltaHtml = (pct) => {
+        if (pct == null || !Number.isFinite(Number(pct))) return "";
+        const n = Number(pct);
+        // 持平不展示环比，避免出现 0.0% / +0.0%
+        if (Math.abs(n) < 0.05) return "";
+        const cls = n > 0 ? "delta-up" : "delta-down";
+        const sign = n > 0 ? "+" : "";
+        return `<span class="delta ${cls}">${sign}${fmt(n, 1)}%</span>`;
+      };
       $("bills").innerHTML = `
         <table>
           <thead>
             <tr>
               <th>账期</th><th>季节</th><th>气费</th><th>气量</th><th>单价</th>
-              <th>气量环比</th><th>缴费日</th><th>抄表</th>
+              <th>缴费日</th><th>抄表</th>
             </tr>
           </thead>
           <tbody>
-            ${desc.map((b) => {
-              const mom = b.mom_usage_pct;
-              const momCls = mom == null ? "" : (mom >= 0 ? "delta-up" : "delta-down");
-              const momTxt = mom == null ? "—" : `${mom > 0 ? "+" : ""}${fmt(mom, 1)}%`;
-              return `
+            ${desc.map((b) => `
               <tr class="${state.focusPeriod === b.period ? "hl" : ""}">
                 <td>${b.period}</td>
                 <td>${b.season}</td>
-                <td>${fmt(b.charge)}</td>
-                <td>${fmt(b.usage, 1)}</td>
-                <td>${b.unit_price == null ? "—" : fmt(b.unit_price, 3)}</td>
-                <td class="${momCls}">${momTxt}</td>
+                <td class="cell-main">${fmt(b.charge)}${deltaHtml(b.mom_charge_pct)}</td>
+                <td class="cell-main">${fmt(b.usage, 1)}${deltaHtml(b.mom_usage_pct)}</td>
+                <td class="cell-main">${b.unit_price == null ? "—" : fmt(b.unit_price, 3)}${deltaHtml(b.mom_unit_pct)}</td>
                 <td>${b.pay_date || ""}</td>
                 <td>${b.copy_date || ""}</td>
-              </tr>`;
-            }).join("")}
+              </tr>`).join("")}
           </tbody>
         </table>
       `;
     }
+
 
     function renderShell(data) {
       raw = data;
