@@ -68,8 +68,40 @@ def _load_snapshot() -> Optional[dict]:
     return first if isinstance(first, dict) else None
 
 
+def _build_reports(bills: list) -> dict:
+    """从账单生成报表序列：按账期升序，供柱状/折线趋势图。"""
+    rows = [b for b in (bills or []) if isinstance(b, dict) and b.get("period")]
+    rows = sorted(rows, key=lambda b: str(b.get("period") or ""))
+    labels = [str(b.get("period") or "") for b in rows]
+    usage = [float(b.get("usage_m3") or 0) for b in rows]
+    charge = [float(b.get("charge") or 0) for b in rows]
+    reading = [float(b.get("curr_reading") or 0) for b in rows]
+
+    by_year: dict[str, dict[str, float]] = {}
+    for b in rows:
+        period = str(b.get("period") or "")
+        year = period[:4] if len(period) >= 4 else "未知"
+        bucket = by_year.setdefault(year, {"usage": 0.0, "charge": 0.0, "count": 0})
+        bucket["usage"] += float(b.get("usage_m3") or 0)
+        bucket["charge"] += float(b.get("charge") or 0)
+        bucket["count"] += 1
+
+    years = sorted(by_year.keys())
+    return {
+        "labels": labels,
+        "usage": usage,
+        "charge": charge,
+        "reading": reading,
+        "years": years,
+        "year_usage": [round(by_year[y]["usage"], 1) for y in years],
+        "year_charge": [round(by_year[y]["charge"], 2) for y in years],
+        "year_count": [int(by_year[y]["count"]) for y in years],
+    }
+
+
 def _status_payload() -> dict:
     snap = _load_snapshot() or {}
+    bills = snap.get("bills") or []
     return {
         "ok": True,
         "fetch": dict(_fetch_state),
@@ -84,12 +116,14 @@ def _status_payload() -> dict:
         "step_name": snap.get("step_name") or "",
         "step_stage": snap.get("step_stage"),
         "meter": snap.get("meter") or "",
+        "meter_type": snap.get("meter_type") or "",
         "total_usage": snap.get("total_usage", snap.get("window_usage")),
         "total_charge": snap.get("total_charge", snap.get("window_charge")),
         "window_usage": snap.get("total_usage", snap.get("window_usage")),
         "window_charge": snap.get("total_charge", snap.get("window_charge")),
-        "latest": (snap.get("bills") or [None])[0],
-        "bills": snap.get("bills") or [],
+        "latest": (bills[0] if bills else None),
+        "bills": bills,
+        "reports": _build_reports(bills),
     }
 
 
