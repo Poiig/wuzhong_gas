@@ -8,6 +8,9 @@ data/*
 !data/.gitkeep
 *.png
 *.jpg
+# Add-on 展示图需入库
+!addon/**/icon.png
+!addon/**/logo.png
 # 抓包导出、含隐私的原始报文
 *.chls
 *.chlsj
