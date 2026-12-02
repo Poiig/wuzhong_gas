@@ -116,7 +116,12 @@ http://wechat.szwzgas.com/Template1/WebForm/ResCopyChargeList.aspx
 | `hass_url` / `hass_token` | 未配 MQTT 时用 REST；历史导入也需要 |
 | `import_ha_history` | 是否首次导入表底到能源统计 |
 
-装好后启动加载项。左侧会出现 **「吴中燃气」** 侧栏（Ingress 仪表盘），可查看余额 / 账单并手动抓取。
+装好后启动加载项，然后：
+
+1. 打开加载项详情页，打开 **「在侧边栏中显示」**（Show in sidebar）
+2. 左侧应出现 **「吴中燃气」**；点进去就是仪表盘（余额 / 账单 / 立即抓取）
+
+若侧栏没有：先确认版本 ≥ `1.1.3`，再把「在侧边栏中显示」关一下再打开。
 
 日志页会输出抓取摘要（户号、余额、最近气费气量等）。
 

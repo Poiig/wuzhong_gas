@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>吴中燃气</title>
+  <base href="./" />
   <style>
     :root {
       --bg: #0f1419;
@@ -123,6 +124,13 @@
   </main>
   <script>
     const $ = (id) => document.getElementById(id);
+    // Ingress 下保证带尾部斜杠，相对路径才正确
+    const BASE = (() => {
+      const u = new URL(window.location.href);
+      if (!u.pathname.endsWith("/")) u.pathname += "/";
+      return u;
+    })();
+    const api = (path) => new URL(path.replace(/^\//, ""), BASE).toString();
 
     function fmt(n, digits = 2) {
       if (n === null || n === undefined || n === "") return "—";
@@ -192,12 +200,13 @@
     async function load() {
       $("err").textContent = "";
       try {
-        const res = await fetch("./api/status", { cache: "no-store" });
+        const res = await fetch(api("api/status"), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         render(data);
         $("btnFetch").disabled = !!(data.fetch && data.fetch.running);
       } catch (e) {
-        $("err").textContent = "加载失败：" + e;
+        $("err").textContent = "加载失败：" + e + "（若刚更新，请重建加载项并开启「在侧边栏中显示」）";
       }
     }
 
@@ -205,7 +214,8 @@
     $("btnFetch").onclick = async () => {
       $("btnFetch").disabled = true;
       try {
-        await fetch("./api/fetch", { method: "POST" });
+        const res = await fetch(api("api/fetch"), { method: "POST" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         setTimeout(load, 800);
         setTimeout(load, 2500);
       } catch (e) {
