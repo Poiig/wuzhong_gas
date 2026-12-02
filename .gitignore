@@ -1,0 +1,33 @@
+.env
+.env.*
+!.env.example
+!.example.env
+.venv/
+venv/
+data/*
+!data/.gitkeep
+*.png
+*.jpg
+# 抓包导出、含隐私的原始报文
+*.chls
+*.chlsj
+*_private*
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/
+
+# HA 本机落盘的隐私文件（勿提交）
+ha_config/secrets.yaml
+ha_config/*.guid
+ha_config/*_guid.txt
+ha_config/local.env
+**/wuzhong_gas_guid.txt
+**/wuzhong_*_cache.json
+ha_stats_imported_*.json

@@ -1,0 +1,56 @@
+# Home Assistant 原生抓取（不依赖 Docker / Add-on）
+# 用法见 docs/HA_NATIVE.md
+# 勿把真实 CustomerGuid 写进本文件。
+
+command_line:
+  - sensor:
+      name: wuzhong_gas_last_charge
+      unique_id: wuzhong_gas_last_charge_native
+      command: "python3 /config/scripts/szwzgas_fetch.py"
+      scan_interval: 21600
+      command_timeout: 60
+      json_attributes:
+        - volume
+        - reading
+        - prev_reading
+        - period
+        - pay_date
+        - copy_date
+        - meter
+        - customer_id
+        - balance
+        - step_name
+        - address
+      value_template: "{{ value_json.amount }}"
+      unit_of_measurement: "CNY"
+      device_class: monetary
+      state_class: total
+      icon: mdi:currency-cny
+
+template:
+  - sensor:
+      - name: wuzhong_gas_last_usage
+        unique_id: wuzhong_gas_last_usage_native
+        unit_of_measurement: "m³"
+        state_class: total
+        icon: mdi:fire
+        state: "{{ state_attr('sensor.wuzhong_gas_last_charge', 'volume') }}"
+        attributes:
+          period: "{{ state_attr('sensor.wuzhong_gas_last_charge', 'period') }}"
+          pay_date: "{{ state_attr('sensor.wuzhong_gas_last_charge', 'pay_date') }}"
+
+      - name: wuzhong_gas_meter_reading
+        unique_id: wuzhong_gas_meter_reading_native
+        unit_of_measurement: "m³"
+        device_class: gas
+        state_class: total_increasing
+        icon: mdi:gauge
+        state: "{{ state_attr('sensor.wuzhong_gas_last_charge', 'reading') }}"
+
+      - name: wuzhong_gas_balance
+        unique_id: wuzhong_gas_balance_native
+        unit_of_measurement: "CNY"
+        device_class: monetary
+        state_class: measurement
+        icon: mdi:cash
+        state: "{{ state_attr('sensor.wuzhong_gas_last_charge', 'balance') }}"

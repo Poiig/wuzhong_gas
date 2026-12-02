@@ -1,0 +1,175 @@
+name: Build and Push Docker Image
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - "v*"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".gitignore"
+      - "LICENSE"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "自定义版本号（留空则用当前日期时间如 20261201-1650）"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare variables
+        id: vars
+        run: |
+          REPO_LOWER="$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          echo "repo_lower=${REPO_LOWER}" >> "$GITHUB_OUTPUT"
+
+          DH_USER="${{ secrets.DOCKERHUB_USERNAME }}"
+          if [ -z "$DH_USER" ]; then
+            echo "缺少 secrets.DOCKERHUB_USERNAME，无法推送 Docker Hub"
+            exit 1
+          fi
+          echo "dh_user=${DH_USER}" >> "$GITHUB_OUTPUT"
+          echo "dh_repo=${DH_USER}/wuzhong_gas" >> "$GITHUB_OUTPUT"
+
+          if [ -n "${{ inputs.version }}" ]; then
+            TAG="${{ inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="$(date +%Y%m%d-%H%M)"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          echo "build_date=${BUILD_DATE}" >> "$GITHUB_OUTPUT"
+          echo "GHCR: ghcr.io/${REPO_LOWER}"
+          echo "Docker Hub: docker.io/${DH_USER}/wuzhong_gas"
+          echo "Tag: ${TAG}"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ghcr.io/${{ steps.vars.outputs.repo_lower }}
+            docker.io/${{ steps.vars.outputs.dh_repo }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.vars.outputs.tag }}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - name: Build and push (GHCR + Docker Hub)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.vars.outputs.tag }}
+            BUILD_DATE=${{ steps.vars.outputs.build_date }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Update Docker Hub description
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ steps.vars.outputs.dh_repo }}
+          short-description: 吴中燃气用气数据同步到 Home Assistant（MQTT / REST）
+          readme-filepath: ./README.md
+
+      - name: Clean up old GHCR versions (keep latest 10)
+        continue-on-error: true
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ github.event.repository.name }}
+          package-type: container
+          min-versions-to-keep: 10
+
+      - name: Clean up old Docker Hub tags (keep latest 10)
+        continue-on-error: true
+        run: |
+          DH_USER="${{ steps.vars.outputs.dh_user }}"
+          DH_TOKEN="${{ secrets.DOCKERHUB_TOKEN }}"
+          REPO="wuzhong_gas"
+
+          TOKEN=$(curl -s -H "Content-Type: application/json" \
+            -X POST "https://hub.docker.com/v2/users/login/" \
+            -d "{\"username\": \"${DH_USER}\", \"password\": \"${DH_TOKEN}\"}" | jq -r .token)
+
+          if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
+            echo "Docker Hub 登录失败，跳过清理"
+            exit 0
+          fi
+
+          TAGS=$(curl -s -H "Authorization: JWT ${TOKEN}" \
+            "https://hub.docker.com/v2/repositories/${DH_USER}/${REPO}/tags/?page_size=100&ordering=-last_updated" \
+            | jq -r '.results[] | select(.name != "latest") | .name')
+
+          TOTAL=$(echo "$TAGS" | grep -c . || true)
+          echo "Docker Hub 共 ${TOTAL} 个版本标签（不含 latest）"
+
+          if [ "$TOTAL" -le 10 ]; then
+            echo "未超过 10 个，无需清理"
+            exit 0
+          fi
+
+          TO_DELETE=$(echo "$TAGS" | tail -n +11)
+          echo "将删除旧版本："
+          echo "$TO_DELETE"
+
+          for TAG in $TO_DELETE; do
+            curl -s -o /dev/null -w "删除 ${TAG}: HTTP %{http_code}\n" \
+              -X DELETE -H "Authorization: JWT ${TOKEN}" \
+              "https://hub.docker.com/v2/repositories/${DH_USER}/${REPO}/tags/${TAG}/"
+          done
+
+      - name: Summary
+        run: |
+          DH_REPO="${{ steps.vars.outputs.dh_repo }}"
+          {
+            echo "### Docker 镜像已推送"
+            echo ""
+            echo "| 注册表 | latest | 版本 |"
+            echo "|--------|--------|------|"
+            echo "| GHCR | \`ghcr.io/${{ steps.vars.outputs.repo_lower }}:latest\` | \`ghcr.io/${{ steps.vars.outputs.repo_lower }}:${{ steps.vars.outputs.tag }}\` |"
+            echo "| Docker Hub | \`${DH_REPO}:latest\` | \`${DH_REPO}:${{ steps.vars.outputs.tag }}\` |"
+            echo ""
+            echo "GHCR 首次若拉取 403：把 package 设为 Public。Docker Hub 默认公开。"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,19 @@
+services:
+  wuzhong_gas:
+    # GHCR（默认）/ Docker Hub / 国内加速，任选其一
+    image: ghcr.io/poiig/wuzhong_gas:latest
+    # image: poiigzhao/wuzhong_gas:latest
+    # image: docker.1ms.run/poiigzhao/wuzhong_gas:latest
+    # image: ghcr.nju.edu.cn/poiig/wuzhong_gas:latest
+    # 本地构建：
+    # build: .
+    container_name: wuzhong_gas
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Shanghai
+      - PYTHON_IN_DOCKER=PYTHON_IN_DOCKER
+    volumes:
+      - ./data:/data
+      - ./.env:/data/.env:ro
+    restart: unless-stopped

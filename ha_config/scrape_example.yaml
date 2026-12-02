@@ -1,0 +1,24 @@
+# 可选：用 HA 内置 scrape 只拉余额/阶梯（无需 Python）
+# 把 YOUR_CUSTOMER_GUID 换成真实值时，请放 secrets，勿提交仓库。
+#
+# configuration.yaml:
+#   scrape: !include scrape_example.yaml
+#
+# 完整气量/气费仍建议用 packages/wuzhong_gas.yaml（command_line）。
+
+- resource: "http://wechat.szwzgas.com/Template1/WebForm/MyDetail.aspx?CustomerGuid=YOUR_CUSTOMER_GUID"
+  scan_interval: 21600
+  sensor:
+    - unique_id: wuzhong_gas_balance_scrape
+      name: wuzhong_gas_balance_scrape
+      select: "#lblForeheadPool"
+      value_template: "{{ value | float(0) }}"
+      unit_of_measurement: "CNY"
+      device_class: monetary
+      state_class: measurement
+    - unique_id: wuzhong_gas_step_scrape
+      name: wuzhong_gas_step_scrape
+      select: "#lblLadderName"
+    - unique_id: wuzhong_gas_customer_id_scrape
+      name: wuzhong_gas_customer_id_scrape
+      select: "#lblCustomerID"
